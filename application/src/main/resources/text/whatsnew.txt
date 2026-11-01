@@ -1,3 +1,8 @@
+Version 3.15.13
+-------------
+Fix Mk2 changed power draw
+Fix Merc Cargo Racks capacity
+
 Version 3.15.12
 -------------
 Add LFT 509 permit

@@ -21,6 +21,6 @@ $ xattr -d com.apple.quarantine "/Applications/Elite Dangerous Odyssey Materials
 
 :page_facing_up: **Release notes for this version:**
 ```
-Add LFT 509 permit
-Add Polish locale
+Fix Mk2 changed power draw
+Fix Merc Cargo Racks capacity
 ```
