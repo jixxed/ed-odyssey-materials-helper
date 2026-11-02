@@ -73,7 +73,7 @@ public enum OdysseyMaterialShow {
                     material -> OdysseyBlueprintConstants.isEngineeringIngredientAndNotCompleted(material) || OdysseyBlueprintConstants.isBlueprintIngredientWithOverride(material);
             case FAVOURITES -> FavouriteService::isFavourite;
             case NOT_ON_WISHLIST -> material -> {
-                final int amountOnAllWishlists = Wishlist.ALL.getItems().stream().map(odysseyWishlistBlueprint -> OdysseyBlueprintConstants.getRecipe(odysseyWishlistBlueprint.getRecipeName()).getRequiredAmount(material)).mapToInt(Integer::intValue).sum();
+                final int amountOnAllWishlists = Wishlist.ALL.getItems().stream().map(odysseyWishlistBlueprint -> OdysseyBlueprintConstants.getRecipe(odysseyWishlistBlueprint.getRecipeName()).getRequiredAmount(material) * odysseyWishlistBlueprint.getQuantity()).mapToInt(Integer::intValue).sum();
                 final Integer materialCount = StorageService.getMaterialCount(material, AmountType.TOTAL);
                 return materialCount > 0 && (amountOnAllWishlists == 0 || amountOnAllWishlists < materialCount);
             };
