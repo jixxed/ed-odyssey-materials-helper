@@ -195,7 +195,6 @@ public class WeaponStats extends Stats implements DestroyableTemplate {
 
     private List<ShipModule> selectedHardPoints() {
         return getShip().map(ship -> ship.getHardpointSlots().stream()
-                .filter(slot -> slot.getSlotType() == SlotType.HARDPOINT)
                 .filter(Slot::isOccupied)
                 .filter(slot -> selectedHardpointGroups.contains(slot.getHardpointGroup()))
                 .map(Slot::getShipModule)
