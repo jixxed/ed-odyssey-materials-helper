@@ -27,7 +27,7 @@ import nl.edomh.ui.shared.enums.TabType;
 import nl.edomh.ui.shared.helper.AnchorPaneHelper;
 import nl.edomh.core.service.PreferencesService;
 import nl.edomh.ui.shared.service.event.AfterFontSizeSetEvent;
-import nl.edomh.ui.shared.service.event.ApplicationLifeCycleEvent;
+import nl.edomh.core.service.event.ApplicationLifeCycleEvent;
 import nl.edomh.ui.shared.service.event.BlueprintClickEvent;
 import nl.edomh.ui.shared.service.event.OdysseyTabSelectedEvent;
 import nl.edomh.ui.shared.templates.destroyables.*;

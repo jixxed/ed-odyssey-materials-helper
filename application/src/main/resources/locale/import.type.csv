@@ -8,4 +8,5 @@
 "import.type.pinconfig","","engineer pin configuration","","","configuración de fijación de ingeniero","","","Конфигурация закрепленных инженеров ","工程师蓝图固定配置","","",""
 "import.type.capi","","capi","","","capi","","","CAPI","capi","","",""
 "import.type.sponsor","","sponsor","","","patrocinador","","","спонсор","赞助","","",""
+"import.type.edomh_auth","","EDOMH Authentication","","","","","","","","","",""
 "import.type.unknown","","Unknown","","","Desconocido","","","Неизвестно","未知","","",""

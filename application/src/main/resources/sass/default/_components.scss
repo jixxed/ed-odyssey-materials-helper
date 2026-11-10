@@ -38,3 +38,19 @@
     -fx-font-size: 1.5em important;
   }
 }
+
+.auth-box{
+  -fx-background-color: $background-color-dark;
+  -fx-border-color: $border-color-red;
+  -fx-spacing: 0.25em;
+  -fx-padding: 0.25em;
+  @include fixedWidth(17.7em);
+
+  .auth-label{
+    @include fixedWidth(17em);
+    -fx-wrap-text: true;
+  }
+  .auth-button{
+    @include fixedWidth(17em);
+  }
+}

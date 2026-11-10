@@ -30,7 +30,7 @@ import nl.edomh.ui.shared.enums.MainTabType;
 import nl.edomh.ui.shared.enums.TabType;
 import nl.edomh.ui.shared.helper.AnchorPaneHelper;
 import nl.edomh.ui.shared.service.event.AfterFontSizeSetEvent;
-import nl.edomh.ui.shared.service.event.ApplicationLifeCycleEvent;
+import nl.edomh.core.service.event.ApplicationLifeCycleEvent;
 import nl.edomh.ui.shared.service.event.HorizonsBlueprintClickEvent;
 import nl.edomh.ui.shared.service.event.HorizonsTabSelectedEvent;
 import nl.edomh.ui.shared.templates.destroyables.*;

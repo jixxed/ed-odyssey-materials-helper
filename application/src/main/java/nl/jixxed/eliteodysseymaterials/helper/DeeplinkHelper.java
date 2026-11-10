@@ -135,6 +135,12 @@ public class DeeplinkHelper {
         } else if (ImportResult.ResultType.ERROR_SLEF.equals(importResult.getResultType())) {
             NotificationService.showError(NotificationType.ERROR, LocaleService.LocaleString.of("notification.imported.error.slef.title"), importResult.getMessage());
             FXApplication.getInstance().getPrimaryStage().toFront();
+        } else if (ImportResult.ResultType.ERROR_EDOMH_AUTH_TOKEN.equals(importResult.getResultType())) {
+            NotificationService.showError(NotificationType.ERROR, LocaleService.LocaleString.of("notification.imported.error.edomh.auth.title"), importResult.getMessage());
+            FXApplication.getInstance().getPrimaryStage().toFront();
+        } else if (ImportResult.ResultType.EDOMH_AUTH_TOKEN.equals(importResult.getResultType())) {
+            NotificationService.showError(NotificationType.IMPORT, LocaleService.LocaleString.of("notification.imported.success.edomh.auth.title"), importResult.getMessage());
+            FXApplication.getInstance().getPrimaryStage().toFront();
         }
     }
 
@@ -220,7 +226,7 @@ public class DeeplinkHelper {
     }
 
     private static boolean shouldSkipDialog(ImportType type) {
-        return ImportType.CAPI.equals(type) || ImportType.SPONSOR.equals(type) || ImportType.UNKNOWN.equals(type);
+        return ImportType.CAPI.equals(type) || ImportType.SPONSOR.equals(type) || ImportType.UNKNOWN.equals(type) || ImportType.EDOMH_AUTH.equals(type);
     }
 
     private static void addIconsToStage(Stage stage) {

@@ -236,3 +236,5 @@
 "application.game.down","","The gameservers are currently down!","","","¡Los servidores de juegos están caídos!","","","Серверы игры в данный момент не работают!","游戏服务器目前停机！","","","Serwery gry są obecnie niedostępne!"
 "statusbar.info.merc","","Merc coin","","","Monedas de Mercenario","","","Монеты наемников","","","","Monety Merc"
 "statusbar.info.merc.value","","{0}","","","{0}","","","{0}","{0}","","","{0}"
+"auth.required.text","","To use this feature you need to authenticate","","","","","","","","","",""
+"auth.required.login","","Login with Frontier","","","","","","","","","",""

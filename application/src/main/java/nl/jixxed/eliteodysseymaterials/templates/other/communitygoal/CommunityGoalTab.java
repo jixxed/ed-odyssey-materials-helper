@@ -11,15 +11,21 @@
 package nl.jixxed.eliteodysseymaterials.templates.other.communitygoal;
 
 import javafx.scene.control.ScrollPane;
+import lombok.extern.slf4j.Slf4j;
 import nl.edomh.core.domain.Goal;
 import nl.edomh.core.service.LocaleService;
+import nl.edomh.core.service.UserPreferencesService;
 import nl.edomh.core.service.cg.CommunityGoalsService;
+import nl.edomh.core.service.event.AvailableCommunityGoalsEvent;
+import nl.edomh.core.service.event.EdomhAuthConnectionEvent;
+import nl.edomh.core.service.event.EdomhAuthFailureEvent;
 import nl.edomh.core.service.event.EventService;
 import nl.edomh.ui.shared.builder.BoxBuilder;
 import nl.edomh.ui.shared.builder.ScrollPaneBuilder;
 import nl.edomh.ui.shared.enums.OtherTabType;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableEventTemplate;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableVBox;
+import nl.edomh.ui.shared.templates.generic.Auth;
 import nl.jixxed.eliteodysseymaterials.service.event.GoalSelectedEvent;
 import nl.jixxed.eliteodysseymaterials.templates.other.OtherTab;
 
@@ -28,10 +34,12 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
+@Slf4j
 public class CommunityGoalTab extends OtherTab implements DestroyableEventTemplate {
 
     private DestroyableVBox communityGoalsBox;
     private Goal selectedGoal;
+    private List<CommunityGoal> communityGoals = new ArrayList<>();
 
     public CommunityGoalTab() {
         initComponents();
@@ -62,32 +70,47 @@ public class CommunityGoalTab extends OtherTab implements DestroyableEventTempla
     public void initEventHandling() {
 //        register(EventService.addListener(true, this, CommunityGoalEvent.class, _ -> refreshContent()));
         register(EventService.addListener(true, this, GoalSelectedEvent.class, event -> {
-            if(!Objects.equals(selectedGoal, event.getSelected())) {
+            if (!Objects.equals(selectedGoal, event.getSelected())) {
                 selectedGoal = event.getSelected();
                 refreshContent();
             }
         }));
+        register(EventService.addListener(true, this, AvailableCommunityGoalsEvent.class, event -> {
+            if(communityGoals.isEmpty()) {
+                refreshContent();
+            }
+        }));
+
+        register(EventService.addListener(true, this, 9, EdomhAuthFailureEvent.class, _ -> {
+            refreshContent();
+        }));
+
+        register(EventService.addListener(true, this, 9, EdomhAuthConnectionEvent.class, _ -> {
+            refreshContent();
+        }));
     }
 
     private void refreshContent() {
-
-        List<CommunityGoal> communityGoals;
-        if ((Goal.ACTIVE.equals(selectedGoal))) {
-            List<CommunityGoal> list = new ArrayList<>();
-            List<Goal> activeGoals = getActiveGoals();
-            for (int i = 0; i < activeGoals.size(); i++) {
-                Goal g = activeGoals.get(i);
-                CommunityGoal communityGoal = new CommunityGoal(g, i + 1);
-                list.add(communityGoal);
+        communityGoals.clear();
+        if (UserPreferencesService.getPreference("edomh.auth", "").isEmpty()) {
+            this.communityGoalsBox.getNodes().clear();
+            this.communityGoalsBox.getNodes().addAll(new Auth());
+        } else {
+            if ((Goal.ACTIVE.equals(selectedGoal))) {
+                List<CommunityGoal> list = new ArrayList<>();
+                List<Goal> activeGoals = getActiveGoals();
+                for (int i = 0; i < activeGoals.size(); i++) {
+                    Goal g = activeGoals.get(i);
+                    CommunityGoal communityGoal = new CommunityGoal(g, i + 1);
+                    list.add(communityGoal);
+                }
+                communityGoals.addAll(list);
+            } else if (selectedGoal != null) {
+                communityGoals.add(new CommunityGoal(selectedGoal, 1));
             }
-            communityGoals = list;
-        } else if(selectedGoal != null) {
-            communityGoals = List.of(new CommunityGoal(selectedGoal, 1));
-        } else{
-            communityGoals = Collections.emptyList();
+            this.communityGoalsBox.getNodes().clear();
+            this.communityGoalsBox.getNodes().addAll(communityGoals);
         }
-        this.communityGoalsBox.getNodes().clear();
-        this.communityGoalsBox.getNodes().addAll(communityGoals);
     }
 
     private List<Goal> getActiveGoals() {

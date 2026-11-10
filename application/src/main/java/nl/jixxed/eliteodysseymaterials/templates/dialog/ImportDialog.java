@@ -69,6 +69,7 @@ public class ImportDialog extends DestroyableVBox implements DestroyableTemplate
             case PINCONFIG -> new HorizonsPinConfig(json);
             case CAPI -> null;//skipped earlier
             case SPONSOR -> null;//skipped earlier
+            case EDOMH_AUTH -> null;//skipped earlier
             case UNKNOWN -> null;//skipped earlier
         };
         DestroyableScrollPane scrollPane = ScrollPaneBuilder.builder()

@@ -14,6 +14,7 @@ import javafx.application.Platform;
 import javafx.beans.binding.StringBinding;
 import javafx.geometry.Orientation;
 import javafx.scene.layout.Region;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import nl.edomh.core.domain.ApplicationState;
 import nl.edomh.core.domain.BandComparator;
@@ -50,7 +51,7 @@ import java.util.concurrent.TimeUnit;
 
 @Slf4j
 public class CommunityGoal extends DestroyableVBox implements DestroyableEventTemplate {
-
+@Getter
     private final Goal goal;
     private final int index;
     private final ScheduledExecutorService scheduledExecutor = Executors.newSingleThreadScheduledExecutor();
