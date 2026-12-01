@@ -160,8 +160,12 @@ public class BandChart extends DestroyableHBox implements DestroyableTemplate {
             chart.getPlugins().removeIf(plugin -> plugin instanceof TierIndicator);
 
             for (var unlock : report.tierUnlocks()) {
-                TierIndicator tierLine = new TierIndicator(xAxis, unlock.tier(), unlock.earliestOccurrence().toEpochMilli());
-                chart.getPlugins().addFirst(tierLine);
+                try{
+                    TierIndicator tierLine = new TierIndicator(xAxis, unlock.tier(), unlock.earliestOccurrence().toEpochMilli());
+                    chart.getPlugins().addFirst(tierLine);
+                } catch (Exception exception) {
+                    //failed to add tierline?
+                }
             }
             chart.fireInvalidated(() -> Arrays.stream(ChartBits.values()).mapToInt(ChartBits::getAsInt).reduce(0, (a, b) -> a | b));
 
@@ -169,8 +173,8 @@ public class BandChart extends DestroyableHBox implements DestroyableTemplate {
             this.setVisible(emptyDataset);
             this.setManaged(emptyDataset);
 
-        } catch (IllegalArgumentException exception) {
-            log.error("error updating the band chart", exception);
+        } catch (Exception exception) {
+//            log.error("error updating the band chart", exception);
         }
     }
 

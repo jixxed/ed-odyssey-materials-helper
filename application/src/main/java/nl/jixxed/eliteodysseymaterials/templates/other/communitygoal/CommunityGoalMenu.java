@@ -11,6 +11,7 @@
 package nl.jixxed.eliteodysseymaterials.templates.other.communitygoal;
 
 import javafx.collections.FXCollections;
+import lombok.extern.slf4j.Slf4j;
 import nl.edomh.core.service.event.EdomhAuthConnectionEvent;
 import nl.edomh.core.service.event.EdomhAuthFailureEvent;
 import nl.edomh.ui.shared.builder.ComboBoxBuilder;
@@ -27,7 +28,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
+@Slf4j
 public class CommunityGoalMenu extends DestroyableHBox implements DestroyableEventTemplate {
 
     private DestroyableComboBox<Goal> goalSelect;
@@ -65,7 +68,7 @@ public class CommunityGoalMenu extends DestroyableHBox implements DestroyableEve
         refresh(CommunityGoalsService.getAvailableCommunityGoals());
     }
 
-    public void refresh(List<Goal> availableGoals) {
+    private void refresh(List<Goal> availableGoals) {
         List<Goal> goals = new ArrayList<>();
         goals.add(Goal.ACTIVE);
         goals.addAll(availableGoals);

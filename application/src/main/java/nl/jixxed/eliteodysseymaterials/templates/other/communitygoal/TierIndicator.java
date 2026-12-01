@@ -16,6 +16,7 @@ import io.fair_acc.chartfx.plugins.ValueIndicator;
 import io.fair_acc.chartfx.ui.geometry.Side;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
+import lombok.EqualsAndHashCode;
 import nl.edomh.ui.shared.helper.ScalingHelper;
 
 /**
@@ -33,6 +34,7 @@ import nl.edomh.ui.shared.helper.ScalingHelper;
  *
  * @author mhrabia
  */
+@EqualsAndHashCode(callSuper = true)
 public class TierIndicator extends AbstractSingleValueIndicator implements ValueIndicator {
     private final Integer tier;
 
