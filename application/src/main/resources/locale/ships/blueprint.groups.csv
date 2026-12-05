@@ -91,3 +91,6 @@
 "blueprint.group.name.plasma_repeaters","","Plasma Repeaters","","","Repetidores de Plasma","","","Ускорители плазмы","","","",""
 "blueprint.group.name.outfitting","","Outfitting","","","Equipamiento","","","Снаряжение","","","",""
 "blueprint.group.name.large_planetary_vehicle_hangars","","Large Planetary Vehicle Hangars","","","Hangares de Vehículos Planetarios de gran tamaño","","","Крупные гаражи для планетарного транспорта","","","",""
+"blueprint.group.name.emission_sink_stabilisers","","Emission Sink Stabilisers","","","","","","","","","",""
+"blueprint.group.name.scanner_scramblers","","Scanner Scramblers","","","","","","","","","",""
+"blueprint.group.name.manifest_scan_neutralisers","","Manifest Scan Neutralisers","","","","","","","","","",""

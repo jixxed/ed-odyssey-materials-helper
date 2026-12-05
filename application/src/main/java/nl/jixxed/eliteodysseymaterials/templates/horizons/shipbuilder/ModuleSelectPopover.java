@@ -48,6 +48,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -81,8 +82,9 @@ public class ModuleSelectPopover extends DestroyablePopOver implements Destroyab
                 .buildVBox();
         final List<SlotBoxEntry> entries = ShipModule.getModules(slotBox.getSlot().getSlotType()).stream()
                 .filter(module -> module.isAllowed(ApplicationState.getInstance().getShip().getShipType()))
-                .collect(Collectors.groupingBy(ShipModule::getClass))
+                .collect(Collectors.groupingBy(s -> s.getName().getBlueprintGroup()))
                 .values().stream()
+                .filter(list -> list.stream().anyMatch(ShipModule::isSelectable))
                 .map(list -> new SlotBoxEntry(slotBox, list))
                 .sorted(Comparator.comparing(slotBoxEntry -> slotBoxEntry.name.getText()))
                 .toList();
