@@ -140,6 +140,7 @@ public class FXApplication extends Application {
         System.setProperty("de.jensd.fx.glyphs.fontawesome.disableCSS", "true");
 //        DeeplinkHelper.setFxApplication(this);
         SponsorService.init(OsConstants.getSponsorToken());
+        FavouriteService.init();
         NotificationService.init();
         DatabaseService.init();
         ScrapeState.init();
