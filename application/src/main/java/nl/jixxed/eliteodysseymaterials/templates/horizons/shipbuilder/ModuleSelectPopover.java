@@ -80,7 +80,7 @@ public class ModuleSelectPopover extends DestroyablePopOver implements Destroyab
         final DestroyableVBox content = BoxBuilder.builder()
                 .withStyleClass("module-select-content")
                 .buildVBox();
-        final List<SlotBoxEntry> entries = ShipModule.getModules(slotBox.getSlot().getSlotType()).stream()
+        final List<SlotBoxEntry> entries = ShipModule.getModules(slotBox.getSlot().getSlotType(), slotBox.getSlot().getAdditionalPermissions()).stream()
                 .filter(module -> module.isAllowed(ApplicationState.getInstance().getShip().getShipType()))
                 .collect(Collectors.groupingBy(s -> s.getName().getBlueprintGroup()))
                 .values().stream()
@@ -91,7 +91,7 @@ public class ModuleSelectPopover extends DestroyablePopOver implements Destroyab
         if (entries.size() > 1) {
             addSearch(content, entries);
         }
-        if (SlotType.HARDPOINT.equals(slotBox.getSlot().getSlotType()) || SlotType.MINING_HARDPOINT.equals(slotBox.getSlot().getSlotType()) || SlotType.MVR_PLUS_HARDPOINT.equals(slotBox.getSlot().getSlotType())) {
+        if (SlotType.HARDPOINT.equals(slotBox.getSlot().getSlotType()) || SlotType.MINING_HARDPOINT.equals(slotBox.getSlot().getSlotType())) {
             addHardpointGroupButtons(content);
         }
         addChangedButtons(content);
