@@ -78,6 +78,8 @@ public class HorizonsWishlistShortestPath extends DestroyableVBox implements Des
         this.pathHelp = ResizableImageViewBuilder.builder()
                 .withOnMouseClicked(this::showHelp)
                 .withStyleClass("help-image")
+                .withVisibilityProperty(listNotEmptyBinding)
+                .withManagedProperty(listNotEmptyBinding)
                 .withImage("nl/edomh/ui/shared/images/other/help.png")
                 .build();
 

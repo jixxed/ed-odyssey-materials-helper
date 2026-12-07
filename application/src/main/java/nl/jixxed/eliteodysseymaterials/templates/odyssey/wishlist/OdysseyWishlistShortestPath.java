@@ -16,6 +16,8 @@ import io.reactivex.rxjava3.schedulers.Schedulers;
 import io.reactivex.rxjava3.subjects.PublishSubject;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.binding.IntegerBinding;
 import javafx.scene.input.MouseEvent;
 import lombok.extern.slf4j.Slf4j;
 import nl.edomh.core.service.event.*;
@@ -63,19 +65,25 @@ public class OdysseyWishlistShortestPath extends DestroyableVBox implements Dest
                 .withExpansion(Expansion.ODYSSEY)
                 .withPathItems(pathItems)
                 .build();
-        this.shortestPathFlow.addBinding(this.shortestPathFlow.visibleProperty(), Bindings.greaterThan(Bindings.size(this.shortestPathFlow.getItems()), 0));
-        this.shortestPathFlow.addBinding(this.shortestPathFlow.managedProperty(), Bindings.greaterThan(Bindings.size(this.shortestPathFlow.getItems()), 0));
+
+        IntegerBinding size = Bindings.size(this.shortestPathFlow.getItems());
+        final BooleanBinding listNotEmptyBinding = Bindings.greaterThan(size, 0);
+
+        this.shortestPathFlow.addBinding(this.shortestPathFlow.visibleProperty(), listNotEmptyBinding);
+        this.shortestPathFlow.addBinding(this.shortestPathFlow.managedProperty(), listNotEmptyBinding);
 
         DestroyableLabel travelPathLabel = LabelBuilder.builder()
                 .withStyleClass("title")
                 .withText("tab.wishlist.travel.path")
-                .withVisibilityProperty(Bindings.greaterThan(Bindings.size(this.shortestPathFlow.getItems()), 0))
-                .withManagedProperty(Bindings.greaterThan(Bindings.size(this.shortestPathFlow.getItems()), 0))
+                .withVisibilityProperty(listNotEmptyBinding)
+                .withManagedProperty(listNotEmptyBinding)
                 .build();
 
         this.pathHelp = ResizableImageViewBuilder.builder()
                 .withOnMouseClicked(this::showHelp)
                 .withStyleClass("help-image")
+                .withVisibilityProperty(listNotEmptyBinding)
+                .withManagedProperty(listNotEmptyBinding)
                 .withImage("nl/edomh/ui/shared/images/other/help.png")
                 .build();
 
