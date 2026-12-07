@@ -255,7 +255,8 @@ public class HorizonsCommodityCard extends DestroyableStackPane implements Destr
         boolean visible = HorizonsCommoditiesShow.getFilter(commoditiesSearch).test(this) &&
                 (commoditiesSearch.getQuery().isBlank()
                         || LocaleService.getLocalizedStringForCurrentLocale(commodity.getLocalizationKey()).toLowerCase(LocaleService.getCurrentLocale()).contains(commoditiesSearch.getQuery().toLowerCase(LocaleService.getCurrentLocale()))
-                        || LocaleService.getLocalizedStringForCurrentLocale(commodity.getCommodityType().getLocalizationKey()).toLowerCase(LocaleService.getCurrentLocale()).contains(commoditiesSearch.getQuery().toLowerCase(LocaleService.getCurrentLocale())));
+                        || LocaleService.getLocalizedStringForCurrentLocale(commodity.getCommodityType().getLocalizationKey()).toLowerCase(LocaleService.getCurrentLocale()).contains(commoditiesSearch.getQuery().toLowerCase(LocaleService.getCurrentLocale()))
+                        || LocaleService.getLocalizedStringForCurrentLocale(commodity.getDescriptionLocalizationKey()).toLowerCase(LocaleService.getCurrentLocale()).contains(commoditiesSearch.getQuery().toLowerCase(LocaleService.getCurrentLocale())));
         this.setVisible(visible);
         this.setManaged(visible);
     }
