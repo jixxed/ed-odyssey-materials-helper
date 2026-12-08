@@ -1,5 +1,5 @@
 tasks.register("wrapper", Wrapper) {
-    gradleVersion = "9.7.0"
+    gradleVersion = "9.9.3"
 }
 
 tasks.register("addLanguageColumn") {
