@@ -1,3 +1,8 @@
+Version 3.16.3
+-------------
+Fix Size 5 Mk2 Cargo rack identifier
+Reduced Copperhead image sizes
+
 Version 3.16.2
 -------------
 Finalize Copperhead stats
