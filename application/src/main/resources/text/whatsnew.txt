@@ -1,3 +1,9 @@
+Version 3.16.1
+-------------
+Fixed default loadout for Copperhead
+Fixed Copperhead hardpoint index and size
+Added DNS resolution fallback on empty responses
+
 Version 3.16.0
 -------------
 Law and Disorder update
