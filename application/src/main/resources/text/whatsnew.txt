@@ -1,3 +1,10 @@
+Version 3.16.2
+-------------
+Finalize Copperhead stats
+Add Copperhead images
+Fix merc module stats and engineer assignment
+Fix handling of new journal events
+
 Version 3.16.1
 -------------
 Fixed default loadout for Copperhead
