@@ -1,3 +1,8 @@
+Version 3.16.4
+-------------
+Fix handling of CAPI fleetcarrier data - Law and disorder changes
+Fix handling of new journal events
+
 Version 3.16.3
 -------------
 Fix Size 5 Mk2 Cargo rack identifier

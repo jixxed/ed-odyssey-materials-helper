@@ -21,7 +21,6 @@ $ xattr -d com.apple.quarantine "/Applications/Elite Dangerous Odyssey Materials
 
 :page_facing_up: **Release notes for this version:**
 ```
-Fixed default loadout for Copperhead
-Fixed Copperhead hardpoint index and size
-Added DNS resolution fallback on empty responses
+Fix handling of CAPI fleetcarrier data - Law and disorder changes
+Fix handling of new journal events
 ```
