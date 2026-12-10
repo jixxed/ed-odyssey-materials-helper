@@ -21,6 +21,5 @@ $ xattr -d com.apple.quarantine "/Applications/Elite Dangerous Odyssey Materials
 
 :page_facing_up: **Release notes for this version:**
 ```
-Fix handling of CAPI fleetcarrier data - Law and disorder changes
-Fix handling of new journal events
+Add Frontier authentication fallback when /profile endpoint is down
 ```

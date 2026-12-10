@@ -1,3 +1,7 @@
+Version 3.16.5
+-------------
+Add Frontier authentication fallback when /profile endpoint is down
+
 Version 3.16.4
 -------------
 Fix handling of CAPI fleetcarrier data - Law and disorder changes
