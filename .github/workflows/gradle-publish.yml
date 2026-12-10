@@ -155,7 +155,7 @@ jobs:
           name: "Elite Dangerous Odyssey Materials Helper ${{ steps.tagName.outputs.tag }}"
 
   build-macos:
-    runs-on: macos-latest
+    runs-on: xcode-27
     permissions:
       contents: write
     env:
