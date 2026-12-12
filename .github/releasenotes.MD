@@ -21,5 +21,6 @@ $ xattr -d com.apple.quarantine "/Applications/Elite Dangerous Odyssey Materials
 
 :page_facing_up: **Release notes for this version:**
 ```
-Add Frontier authentication fallback when /profile endpoint is down
+Fix new merc blueprints progression
+Add handling of new Surrender journal event
 ```

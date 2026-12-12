@@ -1,3 +1,8 @@
+Version 3.16.6
+-------------
+Fix new merc blueprints progression
+Add handling of new Surrender journal event
+
 Version 3.16.5
 -------------
 Add Frontier authentication fallback when /profile endpoint is down
