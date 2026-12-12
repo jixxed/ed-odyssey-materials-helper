@@ -16,14 +16,12 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.geometry.Orientation;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import lombok.extern.slf4j.Slf4j;
+import nl.edomh.core.domain.ships.*;
 import nl.edomh.ui.shared.builder.LabelBuilder;
 import nl.edomh.ui.shared.builder.PaneBuilder;
 import nl.edomh.ui.shared.builder.SegmentedBarBuilder;
 import nl.edomh.core.domain.ApplicationState;
-import nl.edomh.core.domain.ships.PowerProfile;
-import nl.edomh.core.domain.ships.Ship;
-import nl.edomh.core.domain.ships.Slot;
-import nl.edomh.core.domain.ships.SlotType;
 import nl.edomh.core.enums.ModuleAttribute;
 import nl.edomh.core.helper.Formatters;
 import nl.edomh.ui.shared.service.event.AfterFontSizeSetEvent;
@@ -34,7 +32,7 @@ import nl.edomh.ui.shared.templates.components.segmentbar.TypeSegmentView;
 import nl.edomh.ui.shared.templates.destroyables.*;
 
 import java.util.Optional;
-
+@Slf4j
 public class PowerBar extends DestroyableHBox implements DestroyableEventTemplate {
 
 
@@ -50,7 +48,7 @@ public class PowerBar extends DestroyableHBox implements DestroyableEventTemplat
     private TypeSegment groupOverPowerPotential;
     private double overPower = 0D;
     private boolean retracted;
-    private final DoubleProperty guardianBoost = new SimpleDoubleProperty(0.0);
+    private final DoubleProperty guardianBoost = new SimpleDoubleProperty(1.0);
 //    private DoubleProperty overPowerFactor = new SimpleDoubleProperty(1.1);
 //    private DoubleProperty availableFactor = new SimpleDoubleProperty(1D);
 
@@ -81,7 +79,7 @@ public class PowerBar extends DestroyableHBox implements DestroyableEventTemplat
 
 
                     final PowerProfile powerProfile = retracted ? calculateRetractedPower() : calculateDeployedPower();
-                    double powerCapacity = powerProfile.getPowerCapacity() / (1.0 + getPowerBoost());
+                    double powerCapacity = powerProfile.getPowerCapacity() / (getPowerBoost());
                     Double temp = 0D;
                     Double percentage = switch (segment.getSegmentType()) {
                         case POWER_GROUP_5:
@@ -102,7 +100,7 @@ public class PowerBar extends DestroyableHBox implements DestroyableEventTemplat
                             yield Math.max(available1, 0D);
                         case POWER_OVERPOWER:
                             double usedPower2 = powerProfile.usedPower();
-                            final double available2 = powerCapacity - usedPower2;
+                            final double available2 = powerProfile.getPowerCapacity() - usedPower2;
                             overPower = Math.abs(Math.min(available2, 0D));
                             yield overPower;
                         default:
@@ -153,8 +151,8 @@ public class PowerBar extends DestroyableHBox implements DestroyableEventTemplat
         DestroyableLine lineMalfunction = new DestroyableLine();
         lineMalfunction.getStyleClass().add("percentage-line");
 //        lineMalfunction.setStartX(0D);
-        lineMalfunction.addBinding(lineMalfunction.startXProperty(), Bindings.createDoubleBinding(() -> (guardianBoost.getValue() + 1D) * percentage / 1.1 * this.segmentedBar.widthProperty().get(), guardianBoost, this.segmentedBar.widthProperty()));
-        lineMalfunction.addBinding(lineMalfunction.endXProperty(), Bindings.createDoubleBinding(() -> (guardianBoost.getValue() + 1D) * percentage / 1.1 * this.segmentedBar.widthProperty().get(), guardianBoost, this.segmentedBar.widthProperty()));
+        lineMalfunction.addBinding(lineMalfunction.startXProperty(), Bindings.createDoubleBinding(() -> (guardianBoost.getValue()) * percentage / 1.1 * this.segmentedBar.widthProperty().get(), guardianBoost, this.segmentedBar.widthProperty()));
+        lineMalfunction.addBinding(lineMalfunction.endXProperty(), Bindings.createDoubleBinding(() -> (guardianBoost.getValue()) * percentage / 1.1 * this.segmentedBar.widthProperty().get(), guardianBoost, this.segmentedBar.widthProperty()));
 //        lineMalfunction.addBinding(lineMalfunction.startXProperty(), this.segmentedBar.widthProperty().multiply(percentage / 1.1));
 //        lineMalfunction.addBinding(lineMalfunction.endXProperty(), this.segmentedBar.widthProperty().multiply(percentage / 1.1));
         lineMalfunction.addBinding(lineMalfunction.endYProperty(), this.segmentedBar.heightProperty());
@@ -163,7 +161,7 @@ public class PowerBar extends DestroyableHBox implements DestroyableEventTemplat
 
     public void update() {
         final PowerProfile powerProfile = retracted ? calculateRetractedPower() : calculateDeployedPower();
-        double originalPowerCapacity = powerProfile.getPowerCapacity() / (1.0 + getPowerBoost());
+        double originalPowerCapacity = powerProfile.getPowerCapacity() / (getPowerBoost());
         double available = powerProfile.getPowerCapacity() - powerProfile.getPowerGroupPassive();
         groupP.setValue(available > 0 ? powerProfile.getPowerGroupPassive() : powerProfile.getPowerGroupPassive() - Math.abs(available));
         available = available - powerProfile.getPowerGroup1();
@@ -180,12 +178,15 @@ public class PowerBar extends DestroyableHBox implements DestroyableEventTemplat
 //        final double available = powerProfile.getPowerCapacity() - usedPower;
         groupAvailable.setValue(Math.max(available, 0D));
 //        groupOverPower.setValue(Math.abs(Math.min(available, 0D)));
+        log.info("Available: {}", available);
         overPower = Math.abs(Math.min(available, 0D));
 //        overPowerFactor.set(overPower > 0D ? 1.1 : 1D);
 //        availableFactor.set(overPower > 0D ? (power.get(0) + overPower) / power.get(0) : 1D);
-        double v = (getPowerBoost() > 0D) ? 0.06 : 0.1;
-        groupOverPower.setValue(overPower > 0D ? originalPowerCapacity * v : 0D);
-        groupOverPowerPotential.setValue(overPower <= 0D ? originalPowerCapacity * v : 0D);
+        double v = (getPowerBoost() > 1D) ? 0.05 : 0.1;
+        log.info("overPower: {}", overPower);
+        // 0.0001 due to floating point error
+        groupOverPower.setValue(overPower > 0.0001D ? originalPowerCapacity * v : 0D);
+        groupOverPowerPotential.setValue(overPower <= 0.0001D ? originalPowerCapacity * v : 0D);
         this.guardianBoost.set(getPowerBoost());
     }
 
@@ -203,9 +204,10 @@ public class PowerBar extends DestroyableHBox implements DestroyableEventTemplat
                         .filter(slot -> slot.getSlotType().equals(SlotType.CORE_POWER_DISTRIBUTION))
                         .findFirst()
                         .map(Slot::getShipModule)
+                        .filter(module -> module.getOrigin().equals(Origin.GUARDIAN))
                         .map(module -> (double) module.getAttributeValue(ModuleAttribute.POWER_BOOST, true))
-                        .orElse(0.0))
-                .orElse(0.0);
+                        .orElse(1.0))
+                .orElse(1.0);
     }
 
     public Optional<Ship> getShip() {

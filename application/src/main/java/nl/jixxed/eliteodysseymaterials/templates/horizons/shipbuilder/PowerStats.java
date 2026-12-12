@@ -47,7 +47,7 @@ public class PowerStats extends DestroyableVBox implements DestroyableEventTempl
     private DestroyableLabel deployedPowerLabel;
     private PowerBar retractedPowerBar;
     private PowerBar deployedPowerBar;
-    private final DoubleProperty guardianBoost = new SimpleDoubleProperty(0.0);
+    private final DoubleProperty guardianBoost = new SimpleDoubleProperty(1.0);
 
 
     public PowerStats() {
@@ -145,9 +145,9 @@ public class PowerStats extends DestroyableVBox implements DestroyableEventTempl
 
     private DestroyableLabel createPercentageLabel(Double percentage, String tooltipLocalizationKey) {
 
-        DestroyableLabel label = LabelBuilder.builder().withNonLocalizedText(Formatters.NUMBER_FORMAT_1.format((percentage + (guardianBoost.getValue() * percentage)) * 100D) + "%").build();
-        label.addBinding(label.translateXProperty(), Bindings.createDoubleBinding(() -> (guardianBoost.getValue() + 1D) * percentage / 1.1 * this.retractedPowerBar.widthProperty().get() - label.getWidth() / 2D, guardianBoost, this.retractedPowerBar.widthProperty(), label.widthProperty()));
-        label.addBinding(label.textProperty(), Bindings.createStringBinding(() -> Formatters.NUMBER_FORMAT_1.format((percentage + (guardianBoost.getValue() * percentage)) * 100D) + "%", guardianBoost, this.retractedPowerBar.widthProperty()));
+        DestroyableLabel label = LabelBuilder.builder().withNonLocalizedText(Formatters.NUMBER_FORMAT_1.format(((guardianBoost.getValue() * percentage)) * 100D) + "%").build();
+        label.addBinding(label.translateXProperty(), Bindings.createDoubleBinding(() -> (guardianBoost.getValue()) * percentage / 1.1 * this.retractedPowerBar.widthProperty().get() - label.getWidth() / 2D, guardianBoost, this.retractedPowerBar.widthProperty(), label.widthProperty()));
+        label.addBinding(label.textProperty(), Bindings.createStringBinding(() -> Formatters.NUMBER_FORMAT_1.format(((guardianBoost.getValue() * percentage)) * 100D) + "%", guardianBoost, this.retractedPowerBar.widthProperty()));
         final DestroyableTooltip percentageLabelTooltip = TooltipBuilder.builder()
                 .withText(tooltipLocalizationKey)
                 .withShowDelay(Duration.millis(100))
@@ -212,8 +212,8 @@ public class PowerStats extends DestroyableVBox implements DestroyableEventTempl
                         .filter(slot -> slot.getSlotType().equals(SlotType.CORE_POWER_DISTRIBUTION))
                         .findFirst()
                         .map(slot -> (double) slot.getShipModule().getAttributeValue(ModuleAttribute.POWER_BOOST, true))
-                        .orElse(0.0))
-                .orElse(0.0);
+                        .orElse(1.0))
+                .orElse(1.0);
     }
 
     private PowerProfile calculateRetractedPower() {
