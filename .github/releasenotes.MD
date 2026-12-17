@@ -21,15 +21,6 @@ $ xattr -d com.apple.quarantine "/Applications/Elite Dangerous Odyssey Materials
 
 :page_facing_up: **Release notes for this version:**
 ```
-Fix modules stats:
-- Guardian Power Distributor gives a 5% power plant bonus instead of 4% (Game UI is wrong)
-- Corrections(minor) to:
-  - Core: Power plant, FSD, Armour, Power Distributor
-  - Hardpoint: AX Multi-cannon, Beam laser, Multi-cannon, Plasma accelerator, Pulse laser, Shock cannon
-  - Optional: Fighter Hangar(15 instead of 30 vessels), Fuel scoop, Hatch breaker, Prospector, Shield generator
-Rework damages and resistances:
-- All damages and resistances are now individually shown
-- Changed weapon stats progressbar to vertical to better fit text in multiple languages
-Fix new merc blueprints progression
-Add handling of new Surrender journal event
+Fix Mining Volley Repeater not showing module details
+Fix shield strength calculation for new damage/resistance types
 ```
