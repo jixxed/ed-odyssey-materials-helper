@@ -181,6 +181,12 @@ public class ShieldStats extends Stats implements DestroyableEventTemplate {
                     rawShieldStrength() / (1 - absoluteShieldResistance) / (1 - calculateResistanceExplosive() / 100);
             case CAUSTIC_RESISTANCE ->
                     rawShieldStrength() / (1 - absoluteShieldResistance) / (1 - calculateResistanceCaustic() / 100);
+            case ABSOLUTE_RESISTANCE ->
+                    rawShieldStrength() / (1 - absoluteShieldResistance) / (1 - calculateResistanceAbsolute() / 100);
+            case ANTI_XENO_RESISTANCE ->
+                    rawShieldStrength() / (1 - absoluteShieldResistance) / (1 - calculateResistanceAntiXeno() / 100);
+            case PLASMA_RESISTANCE ->
+                    rawShieldStrength() / (1 - absoluteShieldResistance) / (1 - calculateResistancePlasma() / 100);
             default -> rawShieldStrength() / (1 - absoluteShieldResistance);
         };
     }
