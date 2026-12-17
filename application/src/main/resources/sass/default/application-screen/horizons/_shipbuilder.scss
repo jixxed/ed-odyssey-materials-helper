@@ -225,7 +225,7 @@
       @include hvGap(0.25em);
 
       .selectors {
-        @include fixedHeight(24.75em);
+        @include fixedHeight(25.25em);
         -fx-min-width: 10em;
         //
         -fx-background-color: $background-color-dark;
@@ -256,7 +256,7 @@
       }
 
       .config {
-        @include fixedHeight(24.75em);
+        @include fixedHeight(25.25em);
         -fx-background-color: $background-color-dark;
         -fx-border-color: $border-color-white;
         -fx-border-width: 0.1em 0 0.1em 0.1em;
@@ -675,43 +675,108 @@
       }
 
       .weapon-stats {
-        .weapon-progressbar {
+        .damages-box {
+          .weapon-progressbar {
 
-          @include segmented-bar-straight;
-          -fx-min-width: 15em;
-          -fx-max-width: 15em;
-          -fx-min-height: 1em;
-          -fx-pref-height: 2em;
-          -fx-max-height: 2em;
-          -fx-padding: 0.1em 0em 0.1em 0em;
-          -fx-skin: "nl.edomh.ui.shared.templates.components.segmentbar.PowerSegmentedBarSkin";
+            @include segmented-bar-straight;
+            @include fixedWidth(2em);
+            @include fixedHeight(10.75em);
+            -fx-padding: 0.1em 0em 0.1em 0em;
+            -fx-skin: "nl.edomh.ui.shared.templates.components.segmentbar.PowerSegmentedBarSkin";
 
-          .hardpoint-thermal {
-            -fx-background-color: $progress-bar-color-hardpoint-thermal;
+            .hardpoint-thermal {
+              -fx-background-color: $progress-bar-color-hardpoint-thermal;
+            }
+
+            .hardpoint-kinetic {
+              -fx-background-color: $progress-bar-color-hardpoint-kinetic;
+            }
+
+            .hardpoint-explosive {
+              -fx-background-color: $progress-bar-color-hardpoint-explosive;
+            }
+
+            .hardpoint-absolute {
+              -fx-background-color: $progress-bar-color-hardpoint-absolute;
+            }
+
+            .hardpoint-plasma {
+              -fx-background-color: $progress-bar-color-hardpoint-plasma;
+            }
+
+            .hardpoint-caustic {
+              -fx-background-color: $progress-bar-color-hardpoint-caustic;
+            }
+
+            .hardpoint-antixeno {
+              -fx-background-color: $progress-bar-color-hardpoint-antixeno;
+            }
+
+            .hardpoint-none {
+              -fx-background-color: $progress-bar-color-hardpoint-none;
+            }
           }
 
-          .hardpoint-kinetic {
-            -fx-background-color: $progress-bar-color-hardpoint-kinetic;
-          }
 
-          .hardpoint-explosive {
-            -fx-background-color: $progress-bar-color-hardpoint-explosive;
-          }
+          .legend-box {
+            -fx-spacing: 0.1em;
 
-          .hardpoint-absolute {
-            -fx-background-color: $progress-bar-color-hardpoint-absolute;
-          }
+            .legend-item {
+              -fx-spacing: 0.25em;
+              -fx-alignment: center-right;
+              -fx-padding: 0em;
+              //-fx-spacing: 0.75em;
 
-          .hardpoint-caustic {
-            -fx-background-color: $progress-bar-color-hardpoint-caustic;
-          }
+              .legend-text {
+                @include fixedHeight(1.5em);
+                //-fx-text-alignment: center;
+                //-fx-background-color: #123123;
+              }
 
-          .hardpoint-antixeno {
-            -fx-background-color: $progress-bar-color-hardpoint-antixeno;
-          }
+              .circle-box {
+                -fx-spacing: 0em;
+                @include fixedHeight(1em);
+                //-fx-padding: 0.5em 0em 0em 0em;
+                //@include fixedWidth(0.5em);
+                //@include fixedHeight(1em);
+                //-fx-background-color: #345321;
+                //-fx-alignment: bottom-right;
+                //-fx-spacing: 1em;
+                .hardpoint-thermal {
+                  -fx-fill: $progress-bar-color-hardpoint-thermal;
+                }
 
-          .hardpoint-none {
-            -fx-background-color: $progress-bar-color-hardpoint-none;
+                .hardpoint-kinetic {
+                  -fx-fill: $progress-bar-color-hardpoint-kinetic;
+                }
+
+                .hardpoint-explosive {
+                  -fx-fill: $progress-bar-color-hardpoint-explosive;
+                }
+
+                .hardpoint-absolute {
+                  -fx-fill: $progress-bar-color-hardpoint-absolute;
+                }
+
+                .hardpoint-caustic {
+                  -fx-fill: $progress-bar-color-hardpoint-caustic;
+                }
+
+                .hardpoint-antixeno {
+                  -fx-fill: $progress-bar-color-hardpoint-antixeno;
+                }
+
+                .hardpoint-plasma {
+                  -fx-fill: $progress-bar-color-hardpoint-plasma;
+                }
+
+                .hardpoint-none {
+                  -fx-fill: $progress-bar-color-hardpoint-none;
+                }
+              }
+
+            }
+
           }
         }
 
@@ -730,43 +795,40 @@
           -fx-padding: 0.25em;
         }
 
-        .legend-box {
-          -fx-min-width: 15em;
-          -fx-max-width: 15em;
+        .range-indicator {
+          -fx-min-height: 3em;
+          @include fixedWidth(15em);
 
-          .legend-text {
-            -fx-alignment: baseline-center;
-            -fx-padding: 0em;
+          &:optimal {
+            .line-current {
+              -fx-stroke: $text-color-green;
+            }
+
+            .current {
+              -fx-text-fill: $text-color-green;
+            }
           }
 
-          .hardpoint-thermal {
-            -fx-fill: $progress-bar-color-hardpoint-thermal;
+          .values {
+            @include fixedWidth(15em);
           }
 
-          .hardpoint-kinetic {
-            -fx-fill: $progress-bar-color-hardpoint-kinetic;
+          .current {
+            -fx-text-fill: $text-color-blue;
           }
 
-          .hardpoint-explosive {
-            -fx-fill: $progress-bar-color-hardpoint-explosive;
+          .line {
+            -fx-min-height: 1em;
+            @include fixedWidth(15em);
+            -fx-stroke: white;
+            -fx-stroke-width: 0.1em;
           }
 
-          .hardpoint-absolute {
-            -fx-fill: $progress-bar-color-hardpoint-absolute;
+          .line-current {
+            -fx-min-height: 1em;
+            -fx-stroke: $text-color-blue;
+            -fx-stroke-width: 0.2em;
           }
-
-          .hardpoint-caustic {
-            -fx-fill: $progress-bar-color-hardpoint-caustic;
-          }
-
-          .hardpoint-antixeno {
-            -fx-fill: $progress-bar-color-hardpoint-antixeno;
-          }
-
-          .hardpoint-none {
-            -fx-fill: $progress-bar-color-hardpoint-none;
-          }
-
         }
       }
 
@@ -833,18 +895,18 @@
 
 
         .shield-component-red {
-          -fx-min-width: 15em;
-          -fx-max-width: 15em;
-          -fx-min-height: 10em;
-          -fx-max-height: 10em;
+          -fx-min-width: 18em;
+          -fx-max-width: 18em;
+          -fx-min-height: 9em;
+          -fx-max-height: 9em;
           -fx-padding: 0.6em 0em 0em 0em;
         }
 
         .shield-component-blue {
-          -fx-min-width: 15em;
-          -fx-max-width: 15em;
-          -fx-min-height: 6.6em;
-          -fx-max-height: 6.6em;
+          -fx-min-width: 18em;
+          -fx-max-width: 18em;
+          -fx-min-height: 9em;
+          -fx-max-height: 9em;
           -fx-padding: 0.6em 0em 0em 0em;
         }
 
@@ -945,8 +1007,8 @@
       -fx-border-color: $border-color-white;
       -fx-border-width: 0.1em;
       -fx-padding: 0.25em;
-//      108 = 27*4
-//      0.75 = 0.25*3
+      //      108 = 27*4
+      //      0.75 = 0.25*3
       -fx-min-width: 108.75em;
       -fx-max-width: 108.75em;
 
@@ -1002,54 +1064,55 @@
       }
 
       //.anchorpane-container {
-        .bar-container {
-          .power-progressbar {
+      .bar-container {
+        .power-progressbar {
 
-            @include segmented-bar-straight;
-            -fx-min-height: 1.5em;
-            -fx-pref-height: 1.5em;
-            -fx-max-height: 1.5em;
-            -fx-padding: 0.1em 0em 0.1em 0em;
-            -fx-skin: "nl.edomh.ui.shared.templates.components.segmentbar.PowerSegmentedBarSkin";
+          @include segmented-bar-straight;
+          -fx-min-height: 1.5em;
+          -fx-pref-height: 1.5em;
+          -fx-max-height: 1.5em;
+          -fx-padding: 0.1em 0em 0.1em 0em;
+          -fx-skin: "nl.edomh.ui.shared.templates.components.segmentbar.PowerSegmentedBarSkin";
 
 
-            .power-group-p {
-              -fx-background-color: $progress-bar-color-power-passive;
-            }
-
-            .power-group-1 {
-              -fx-background-color: $progress-bar-color-power-1;
-            }
-
-            .power-group-2 {
-              -fx-background-color: $progress-bar-color-power-2;
-            }
-
-            .power-group-3 {
-              -fx-background-color: $progress-bar-color-power-3;
-            }
-
-            .power-group-4 {
-              -fx-background-color: $progress-bar-color-power-4;
-            }
-
-            .power-group-5 {
-              -fx-background-color: $progress-bar-color-power-5;
-            }
-
-            .power-group-none {
-              -fx-background-color: $progress-bar-color-power-none;
-            }
-
-            .power-overpower {
-              -fx-background-color: $progress-bar-color-power-overpower;
-            }
-
-            .power-potential-overpower {
-              -fx-background-color: $progress-bar-color-power-overpower;
-              -fx-opacity: 0.2;
-            }
+          .power-group-p {
+            -fx-background-color: $progress-bar-color-power-passive;
           }
+
+          .power-group-1 {
+            -fx-background-color: $progress-bar-color-power-1;
+          }
+
+          .power-group-2 {
+            -fx-background-color: $progress-bar-color-power-2;
+          }
+
+          .power-group-3 {
+            -fx-background-color: $progress-bar-color-power-3;
+          }
+
+          .power-group-4 {
+            -fx-background-color: $progress-bar-color-power-4;
+          }
+
+          .power-group-5 {
+            -fx-background-color: $progress-bar-color-power-5;
+          }
+
+          .power-group-none {
+            -fx-background-color: $progress-bar-color-power-none;
+          }
+
+          .power-overpower {
+            -fx-background-color: $progress-bar-color-power-overpower;
+          }
+
+          .power-potential-overpower {
+            -fx-background-color: $progress-bar-color-power-overpower;
+            -fx-opacity: 0.2;
+          }
+        }
+
         //}
 
       }
@@ -1256,7 +1319,8 @@
 
                   @include awesome-icons;
                 }
-                .merc-engineered-icon{
+
+                .merc-engineered-icon {
                   .glyph-icon {
                     -fx-fill: rgb(255, 0, 109) !important;
                   }
@@ -1705,6 +1769,7 @@
                   @include fixedWidth(20.9em);
                 }
               }
+
               .progress {
                 @include segmented-bar-straight();
                 @include fixedWidth(20.8em);
@@ -1852,11 +1917,13 @@
                 .blueprint-button {
                   @include fixedWidth(25.1em);
                   @include fixedHeight(2.5em);
-                    .button-icon {
-                      @include currencies;
-                      .glyph-icon {
-                        -fx-font-size: 1.5em !important;
-                      }
+
+                  .button-icon {
+                    @include currencies;
+
+                    .glyph-icon {
+                      -fx-font-size: 1.5em !important;
+                    }
                   }
                 }
               }

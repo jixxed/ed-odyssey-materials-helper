@@ -105,7 +105,7 @@ public class RangeIndicator extends DestroyableVBox implements DestroyableEventT
         this.endValueLabel.setText(Formatters.NUMBER_FORMAT_2_DUAL_DECIMAL.format(endValue));
         this.currentValueLabel.addBinding(this.currentValueLabel.textProperty(), LocaleService.getStringBinding(currentValueLocalizationKey, Formatters.NUMBER_FORMAT_2_DUAL_DECIMAL.format(currentValue)));
 
-        double sliderWidth = ScalingHelper.getPixelDoubleFromEm(15D);
+        double sliderWidth = this.getWidth();
         double sliderHeight = ScalingHelper.getPixelDoubleFromEm(1D);
         bar.setEndX(sliderWidth);
         bar.setStartY(sliderHeight / 2);

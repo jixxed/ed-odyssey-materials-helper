@@ -11,24 +11,25 @@
 package nl.jixxed.eliteodysseymaterials.templates.horizons.shipbuilder;
 
 import lombok.extern.slf4j.Slf4j;
-import nl.edomh.ui.shared.builder.BoxBuilder;
-import nl.edomh.ui.shared.builder.FlowPaneBuilder;
-import nl.edomh.ui.shared.builder.LabelBuilder;
 import nl.edomh.core.domain.ships.HardpointModule;
 import nl.edomh.core.domain.ships.ShipModule;
+import nl.edomh.core.domain.ships.utility.PointDefence;
 import nl.edomh.core.enums.ModuleAttribute;
 import nl.edomh.core.enums.NotificationType;
 import nl.edomh.core.helper.Formatters;
 import nl.edomh.core.service.LocaleService;
-import nl.edomh.ui.shared.service.NotificationService;
 import nl.edomh.core.service.event.EventService;
-import nl.jixxed.eliteodysseymaterials.service.event.LegacyModuleSavedEvent;
 import nl.edomh.core.service.ships.LegacyModuleService;
+import nl.edomh.ui.shared.builder.BoxBuilder;
+import nl.edomh.ui.shared.builder.FlowPaneBuilder;
+import nl.edomh.ui.shared.builder.LabelBuilder;
+import nl.edomh.ui.shared.service.NotificationService;
 import nl.edomh.ui.shared.templates.components.GrowingRegion;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableEventTemplate;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableFlowPane;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableLabel;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableVBox;
+import nl.jixxed.eliteodysseymaterials.service.event.LegacyModuleSavedEvent;
 
 import java.util.Comparator;
 import java.util.List;
@@ -144,19 +145,28 @@ public class ModuleDetails extends DestroyableVBox implements DestroyableEventTe
             if (shipModule instanceof HardpointModule && !attributesList.contains(ModuleAttribute.DAMAGE_PER_SECOND)) {
                 attributesList.add(ModuleAttribute.DAMAGE_PER_SECOND);
             }
-            if (shipModule instanceof HardpointModule) {
-                Stream.of(ModuleAttribute.ABSOLUTE_DAMAGE_RATIO,
+            if (shipModule instanceof HardpointModule || shipModule instanceof PointDefence) {
+                Stream.of(ModuleAttribute.KINETIC_DAMAGE_RATIO,
                                 ModuleAttribute.THERMAL_DAMAGE_RATIO,
-                                ModuleAttribute.KINETIC_DAMAGE_RATIO,
+                                ModuleAttribute.ANTI_XENO_DAMAGE_RATIO,
+                                ModuleAttribute.ABSOLUTE_DAMAGE_RATIO,
                                 ModuleAttribute.EXPLOSIVE_DAMAGE_RATIO,
                                 ModuleAttribute.CAUSTIC_DAMAGE_RATIO,
-                                ModuleAttribute.ANTI_XENO_DAMAGE_RATIO)
+                                ModuleAttribute.PLASMA_DAMAGE_RATIO)
+                        .forEach(attributesList::remove);
+                Stream.of(ModuleAttribute.DAMAGE_ABSOLUTE,
+                                ModuleAttribute.DAMAGE_THERMAL,
+                                ModuleAttribute.DAMAGE_KINETIC,
+                                ModuleAttribute.DAMAGE_EXPLOSIVE,
+                                ModuleAttribute.DAMAGE_CAUSTIC,
+                                ModuleAttribute.DAMAGE_ANTI_XENO,
+                                ModuleAttribute.DAMAGE_PLASMA)
                         .forEach(horizonsModifier -> {
                             if ((Double) shipModule.getOriginalAttributeValue(horizonsModifier) == 0.0 && (Double) shipModule.getAttributeValue(horizonsModifier, 1.0, true) == 0.0) {
                                 attributesList.remove(horizonsModifier);
                             }
                         });
-                attributesList.remove(ModuleAttribute.DAMAGE_TYPE);//not able to detect modifications, so we leave it out
+//                attributesList.remove(ModuleAttribute.DAMAGE_TYPE);//not able to detect modifications, so we leave it out
             }
 
             List<ModuleAttribute> sortedAttributesList = attributesList.stream().sorted(Comparator.comparing(ModuleAttribute::getOrder)).toList();

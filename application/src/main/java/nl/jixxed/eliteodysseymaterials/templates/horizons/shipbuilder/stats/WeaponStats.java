@@ -12,9 +12,6 @@ package nl.jixxed.eliteodysseymaterials.templates.horizons.shipbuilder.stats;
 
 import javafx.geometry.Orientation;
 import lombok.extern.slf4j.Slf4j;
-import nl.edomh.ui.shared.builder.BoxBuilder;
-import nl.edomh.ui.shared.builder.LabelBuilder;
-import nl.edomh.ui.shared.builder.SegmentedBarBuilder;
 import nl.edomh.core.domain.ApplicationState;
 import nl.edomh.core.domain.ships.ShipModule;
 import nl.edomh.core.domain.ships.Slot;
@@ -24,31 +21,33 @@ import nl.edomh.core.domain.ships.hardpoint.RailGun;
 import nl.edomh.core.enums.HardpointGroup;
 import nl.edomh.core.enums.HorizonsBlueprintType;
 import nl.edomh.core.enums.ModuleAttribute;
-import nl.edomh.ui.shared.helper.ScalingHelper;
 import nl.edomh.core.service.LocaleService;
 import nl.edomh.core.service.event.EventService;
-import nl.jixxed.eliteodysseymaterials.service.event.HardpointGroupSelectedEvent;
-import nl.jixxed.eliteodysseymaterials.service.event.ShipConfigEvent;
+import nl.edomh.ui.shared.builder.BoxBuilder;
+import nl.edomh.ui.shared.builder.LabelBuilder;
+import nl.edomh.ui.shared.builder.PaneBuilder;
+import nl.edomh.ui.shared.builder.SegmentedBarBuilder;
+import nl.edomh.ui.shared.helper.ScalingHelper;
 import nl.edomh.ui.shared.templates.components.GrowingRegion;
 import nl.edomh.ui.shared.templates.components.segmentbar.SegmentType;
 import nl.edomh.ui.shared.templates.components.segmentbar.TypeSegment;
 import nl.edomh.ui.shared.templates.components.segmentbar.TypeSegmentView;
-import nl.edomh.ui.shared.templates.destroyables.DestroyableCircle;
-import nl.edomh.ui.shared.templates.destroyables.DestroyableLabel;
-import nl.edomh.ui.shared.templates.destroyables.DestroyableSegmentedBar;
-import nl.edomh.ui.shared.templates.destroyables.DestroyableTemplate;
+import nl.edomh.ui.shared.templates.destroyables.*;
+import nl.jixxed.eliteodysseymaterials.service.event.HardpointGroupSelectedEvent;
+import nl.jixxed.eliteodysseymaterials.service.event.ShipConfigEvent;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
 @Slf4j
 public class WeaponStats extends Stats implements DestroyableTemplate {
+    Set<HardpointGroup> selectedHardpointGroups = new HashSet<>(Set.of(HardpointGroup.A, HardpointGroup.B, HardpointGroup.C, HardpointGroup.D));
     private DestroyableLabel rawDamage;
     private RangeIndicator ammoIndicator;
     private RangeIndicator bustIndicator;
-    Set<HardpointGroup> selectedHardpointGroups = new HashSet<>(Set.of(HardpointGroup.A, HardpointGroup.B, HardpointGroup.C, HardpointGroup.D));
     private DestroyableSegmentedBar<TypeSegment> segmentedBar;
     private TypeSegment absolutePercentageGroup;
+    private TypeSegment plasmaPercentageGroup;
     private TypeSegment kineticPercentageGroup;
     private TypeSegment thermalPercentageGroup;
     private TypeSegment explosivePercentageGroup;
@@ -72,93 +71,76 @@ public class WeaponStats extends Stats implements DestroyableTemplate {
         this.getNodes().add(BoxBuilder.builder()
                 .withNodes(createLabel("ship.stats.weapon.rawdamage"), new GrowingRegion(), this.rawDamage)
                 .buildHBox());
-        this.getNodes().add(BoxBuilder.builder()
-                .withStyleClass("legend-box")
-                .withNodes(BoxBuilder.builder()
-                                .withNodes(BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendCircle("hardpoint-thermal"), new GrowingRegion())
-                                                .buildHBox(),
-                                        BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendLabel("ship.stats.weapon.thermalpercentage"), new GrowingRegion())
-                                                .buildHBox()
-                                )
-                                .buildVBox(),
-                        new GrowingRegion(),
-                        BoxBuilder.builder()
-                                .withNodes(BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendCircle("hardpoint-kinetic"), new GrowingRegion())
-                                                .buildHBox(),
-                                        BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendLabel("ship.stats.weapon.kineticpercentage"), new GrowingRegion())
-                                                .buildHBox()
-                                )
-                                .buildVBox(),
-                        new GrowingRegion(),
-                        BoxBuilder.builder()
-                                .withNodes(BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendCircle("hardpoint-explosive"), new GrowingRegion())
-                                                .buildHBox(),
-                                        BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendLabel("ship.stats.weapon.explosivepercentage"), new GrowingRegion())
-                                                .buildHBox()
-                                )
-                                .buildVBox()
-                )
-                .buildHBox());
 
         this.thermalPercentageGroup = new TypeSegment(0D, SegmentType.HARDPOINT_THERMAL);
         this.kineticPercentageGroup = new TypeSegment(0D, SegmentType.HARDPOINT_KINETIC);
         this.explosivePercentageGroup = new TypeSegment(0D, SegmentType.HARDPOINT_EXPLOSIVE);
         this.absolutePercentageGroup = new TypeSegment(0D, SegmentType.HARDPOINT_ABSOLUTE);
+        this.plasmaPercentageGroup = new TypeSegment(0D, SegmentType.HARDPOINT_PLASMA);
         this.causticPercentageGroup = new TypeSegment(0D, SegmentType.HARDPOINT_CAUSTIC);
         this.antiXenoPercentageGroup = new TypeSegment(0D, SegmentType.HARDPOINT_ANTIXENO);
         this.noDamageGroup = new TypeSegment(100D, SegmentType.HARDPOINT_NONE);
 
         this.segmentedBar = SegmentedBarBuilder.builder(TypeSegment.class)
                 .withStyleClass("weapon-progressbar")
-                .withOrientation(Orientation.HORIZONTAL)
+                .withOrientation(Orientation.VERTICAL)
                 .withInfoNodeFactory(segment -> LabelBuilder.builder()
                         .withStyleClass("tooltip-text")
                         .withNonLocalizedText(segment.getText() + ": " + LocaleService.getLocalizedStringForCurrentLocale("ship.stats.weapon.value", String.format("%.2f", segment.getValue())))
                         .build())
                 .withSegmentViewFactory(segment -> new TypeSegmentView(segment, false))
-                .withSegments(absolutePercentageGroup, kineticPercentageGroup, thermalPercentageGroup, explosivePercentageGroup, causticPercentageGroup, antiXenoPercentageGroup, noDamageGroup)
+                .withSegments(
+                        noDamageGroup,
+                        antiXenoPercentageGroup,
+                        causticPercentageGroup,
+                        plasmaPercentageGroup,
+                        absolutePercentageGroup,
+                        explosivePercentageGroup,
+                        kineticPercentageGroup,
+                        thermalPercentageGroup
+                )
                 .build();
 
-        this.getNodes().add(this.segmentedBar);
-        this.getNodes().add(BoxBuilder.builder()
+        DestroyableVBox legend = BoxBuilder.builder()
                 .withStyleClass("legend-box")
                 .withNodes(
                         BoxBuilder.builder()
-                                .withNodes(
-                                        BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendLabel("ship.stats.weapon.absolutepercentage"), new GrowingRegion())
-                                                .buildHBox(),
-                                        BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendCircle("hardpoint-absolute"), new GrowingRegion())
-                                                .buildHBox()
-                                ).buildVBox(),
-                        new GrowingRegion(),
+                                .withStyleClass("legend-item")
+                                .withNodes(createLegendLabel("ship.stats.weapon.thermalpercentage"), createLegendCircle("hardpoint-thermal"))
+                                .buildHBox(),
                         BoxBuilder.builder()
-                                .withNodes(
-                                        BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendLabel("ship.stats.weapon.causticpercentage"), new GrowingRegion())
-                                                .buildHBox(),
-                                        BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendCircle("hardpoint-caustic"), new GrowingRegion())
-                                                .buildHBox()
-                                ).buildVBox(),
-                        new GrowingRegion(),
+                                .withStyleClass("legend-item")
+                                .withNodes(createLegendLabel("ship.stats.weapon.kineticpercentage"), createLegendCircle("hardpoint-kinetic"))
+                                .buildHBox(),
                         BoxBuilder.builder()
-                                .withNodes(
-                                        BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendLabel("ship.stats.weapon.antixenopercentage"), new GrowingRegion())
-                                                .buildHBox(),
-                                        BoxBuilder.builder()
-                                                .withNodes(new GrowingRegion(), createLegendCircle("hardpoint-antixeno"), new GrowingRegion())
-                                                .buildHBox()
-                                ).buildVBox()
-                ).buildHBox());
+                                .withStyleClass("legend-item")
+                                .withNodes(createLegendLabel("ship.stats.weapon.explosivepercentage"), createLegendCircle("hardpoint-explosive"))
+                                .buildHBox(),
+                        BoxBuilder.builder()
+                                .withStyleClass("legend-item")
+                                .withNodes(createLegendLabel("ship.stats.weapon.absolutepercentage"), createLegendCircle("hardpoint-absolute"))
+                                .buildHBox(),
+                        BoxBuilder.builder()
+                                .withStyleClass("legend-item")
+                                .withNodes(createLegendLabel("ship.stats.weapon.plasmapercentage"), createLegendCircle("hardpoint-plasma"))
+                                .buildHBox(),
+                        BoxBuilder.builder()
+                                .withStyleClass("legend-item")
+                                .withNodes(createLegendLabel("ship.stats.weapon.causticpercentage"), createLegendCircle("hardpoint-caustic"))
+                                .buildHBox(),
+                        BoxBuilder.builder()
+                                .withStyleClass("legend-item")
+                                .withNodes(createLegendLabel("ship.stats.weapon.antixenopercentage"), createLegendCircle("hardpoint-antixeno"))
+                                .buildHBox()
+                )
+                .buildVBox();
+
+        DestroyableHBox damagesBox = BoxBuilder.builder()
+                .withStyleClass("damages-box")
+                .withNodes(this.segmentedBar, new GrowingRegion(), legend)
+                .buildHBox();
+        this.getNodes().add(damagesBox);
+
 
         bustIndicator = new RangeIndicator(0D, 0D, 0D, "ship.stats.weapon.burstduration", "ship.stats.weapon.burstduration.value");
         ammoIndicator = new RangeIndicator(0D, 0D, 0D, "ship.stats.weapon.ammoduration", "ship.stats.weapon.ammoduration.value");
@@ -166,11 +148,11 @@ public class WeaponStats extends Stats implements DestroyableTemplate {
 
     }
 
-    private DestroyableCircle createLegendCircle(String styleClass) {
+    private DestroyableVBox createLegendCircle(String styleClass) {
         final DestroyableCircle circle = new DestroyableCircle();
         circle.addBinding(circle.radiusProperty(), ScalingHelper.getPixelDoubleBindingFromEm(0.5D));
         circle.getStyleClass().add(styleClass);
-        return circle;
+        return BoxBuilder.builder().withStyleClass("circle-box").withNodes(new GrowingRegion(), circle).buildVBox();
     }
 
     private DestroyableLabel createLegendLabel(String key) {
@@ -278,6 +260,17 @@ public class WeaponStats extends Stats implements DestroyableTemplate {
         }
         return selectedHardPoints().stream()
                 .map(shipModule -> getRatio(shipModule, ModuleAttribute.ANTI_XENO_DAMAGE_RATIO) * (double) shipModule.getAttributeValue(ModuleAttribute.DAMAGE_PER_SECOND, true))
+                .mapToDouble(Double::doubleValue)
+                .sum() / calculatedRawDamage * 100d;
+    }
+
+    private double calculatePlasmaPercentage() {
+        final double calculatedRawDamage = calculateRawDamage();
+        if (calculatedRawDamage == 0d) {
+            return 0d;
+        }
+        return selectedHardPoints().stream()
+                .map(shipModule -> getRatio(shipModule, ModuleAttribute.PLASMA_DAMAGE_RATIO) * (double) shipModule.getAttributeValue(ModuleAttribute.DAMAGE_PER_SECOND, true))
                 .mapToDouble(Double::doubleValue)
                 .sum() / calculatedRawDamage * 100d;
     }
@@ -452,6 +445,7 @@ public class WeaponStats extends Stats implements DestroyableTemplate {
         absolutePercentageGroup.setValue(Math.max(0D, calculateAbsolutePercentage()));
         causticPercentageGroup.setValue(Math.max(0D, calculateCausticPercentage()));
         antiXenoPercentageGroup.setValue(Math.max(0D, calculateAntiXenoPercentage()));
+        plasmaPercentageGroup.setValue(Math.max(0D, calculatePlasmaPercentage()));
         noDamageGroup.setValue(calculateRawDamage() == 0d ? 100d : 0d);
         this.rawDamage.addBinding(this.rawDamage.textProperty(), LocaleService.getStringBinding("ship.stats.weapon.rawdamage.value", String.format("%.2f", calculateRawDamage())));
 

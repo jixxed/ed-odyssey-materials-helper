@@ -34,6 +34,8 @@ import nl.edomh.ui.shared.templates.destroyables.DestroyableVBox;
 import java.util.Comparator;
 import java.util.Optional;
 
+import static nl.edomh.core.enums.ModuleAttribute.*;
+
 @Slf4j
 public class ArmourStats extends Stats implements DestroyableTemplate {
     private Shield armourResistance;
@@ -168,7 +170,15 @@ public class ArmourStats extends Stats implements DestroyableTemplate {
     public double calculateResistanceCaustic() {
         return calculateResistance(ModuleAttribute.CAUSTIC_RESISTANCE);
     }
-
+    public double calculateResistanceAbsolute() {
+        return calculateResistance(ABSOLUTE_RESISTANCE);
+    }
+    public double calculateResistanceAntiXeno() {
+        return 90.0;//calculateResistance(ANTI_XENO_RESISTANCE);
+    }
+    public double calculateResistancePlasma() {
+        return calculateResistance(PLASMA_RESISTANCE);
+    }
     public double calculateIntegrityRaw() {
         return getShip().map(ship -> {
             final double shipArmour = ship.getShipSpecs().getArmour();
@@ -203,6 +213,15 @@ public class ArmourStats extends Stats implements DestroyableTemplate {
     public double calculateIntegrityCaustic() {
         return (calculateIntegrityRaw() / (1 - calculateResistanceCaustic() / 100));
     }
+    public double calculateIntegrityAbsolute() {
+        return (calculateIntegrityRaw() / (1 - calculateResistanceAbsolute() / 100));
+    }
+    public double calculateIntegrityAntiXeno() {
+        return (calculateIntegrityRaw() / (1 - calculateResistanceAntiXeno() / 100));
+    }
+    public double calculateIntegrityPlasma() {
+        return (calculateIntegrityRaw() / (1 - calculateResistancePlasma() / 100));
+    }
 
     private double calculateMRPProtection() {
         double protection = getShip().map(ship ->
@@ -225,8 +244,8 @@ public class ArmourStats extends Stats implements DestroyableTemplate {
 
     @Override
     protected void update() {
-        armourResistance.updateValues(calculateResistanceRaw(), calculateResistanceKinetic(), calculateResistanceThermal(), calculateResistanceCaustic(), calculateResistanceExplosive());
-        armourIntegrity.updateValues(calculateIntegrityRaw(), calculateIntegrityKinetic(), calculateIntegrityThermal(), calculateIntegrityCaustic(), calculateIntegrityExplosive());
+        armourResistance.updateValues(calculateResistanceKinetic(), calculateResistanceThermal(), calculateResistanceCaustic(), calculateResistanceExplosive(), calculateResistancePlasma(), calculateResistanceAbsolute(), calculateResistanceAntiXeno());
+        armourIntegrity.updateValues(calculateIntegrityKinetic(), calculateIntegrityThermal(), calculateIntegrityCaustic(), calculateIntegrityExplosive(), calculateIntegrityPlasma(), calculateIntegrityAbsolute(), calculateIntegrityAntiXeno());
         mrpIntegrity.addBinding(mrpIntegrity.textProperty(), LocaleService.getStringBinding("ship.stats.armour.mrp.integrity.unit", Formatters.NUMBER_FORMAT_0.format(calculateMRPIntegrity())));
         mrpProtection.addBinding(mrpProtection.textProperty(), LocaleService.getStringBinding("ship.stats.armour.mrp.protection.unit", Formatters.NUMBER_FORMAT_0.format(calculateMRPProtection())));
     }

@@ -254,3 +254,6 @@
 "modifier.horizons.name.damage_absolute","","Absolute Damage","Absolute Damage","","","","","","","","",""
 "modifier.horizons.name.damage_anti_xeno","","Anti-Xeno Damage","Anti-Xeno Damage","","","","","","","","",""
 "modifier.horizons.name.plasma_damage_ratio","","Plasma Damage Ratio","Plasma Damage Ratio","","","","","","","","",""
+"modifier.horizons.name.anti_xeno_resistance","","Anti-Xeno Resistance","","","","","","","","","",""
+"modifier.horizons.name.absolute_resistance","","Absolute Resistance","","","","","","","","","",""
+"modifier.horizons.name.plasma_resistance","","Plasma Resistance","","","","","","","","","",""

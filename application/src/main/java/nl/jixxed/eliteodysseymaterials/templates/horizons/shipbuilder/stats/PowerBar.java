@@ -178,12 +178,10 @@ public class PowerBar extends DestroyableHBox implements DestroyableEventTemplat
 //        final double available = powerProfile.getPowerCapacity() - usedPower;
         groupAvailable.setValue(Math.max(available, 0D));
 //        groupOverPower.setValue(Math.abs(Math.min(available, 0D)));
-        log.info("Available: {}", available);
         overPower = Math.abs(Math.min(available, 0D));
 //        overPowerFactor.set(overPower > 0D ? 1.1 : 1D);
 //        availableFactor.set(overPower > 0D ? (power.get(0) + overPower) / power.get(0) : 1D);
         double v = (getPowerBoost() > 1D) ? 0.05 : 0.1;
-        log.info("overPower: {}", overPower);
         // 0.0001 due to floating point error
         groupOverPower.setValue(overPower > 0.0001D ? originalPowerCapacity * v : 0D);
         groupOverPowerPotential.setValue(overPower <= 0.0001D ? originalPowerCapacity * v : 0D);

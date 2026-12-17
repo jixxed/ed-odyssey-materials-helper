@@ -252,3 +252,6 @@
 "modifier.horizons.unit.damage_absolute","","HP","","","HP","","","HP","HP","HP","HP","HP"
 "modifier.horizons.unit.damage_anti_xeno","","HP","","","HP","","","HP","HP","HP","HP","HP"
 "modifier.horizons.unit.plasma_damage_ratio","","%","","","%","%","","%","%","%","%","%"
+"modifier.horizons.unit.anti_xeno_resistance","","%","","","","","","","","","",""
+"modifier.horizons.unit.absolute_resistance","","%","","","","","","","","","",""
+"modifier.horizons.unit.plasma_resistance","","%","","","","","","","","","",""

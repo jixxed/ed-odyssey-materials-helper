@@ -126,10 +126,19 @@ public class ShieldStats extends Stats implements DestroyableEventTemplate {
     public double calculateResistanceExplosive() {
         return calculateResistance(EXPLOSIVE_RESISTANCE);
     }
-
     public double calculateResistanceCaustic() {
         return calculateResistance(CAUSTIC_RESISTANCE);
     }
+    public double calculateResistanceAbsolute() {
+        return calculateResistance(ABSOLUTE_RESISTANCE);
+    }
+    public double calculateResistanceAntiXeno() {
+        return calculateResistance(ANTI_XENO_RESISTANCE);
+    }
+    public double calculateResistancePlasma() {
+        return calculateResistance(PLASMA_RESISTANCE);
+    }
+
 
     public double calculateStrengthRaw() {
         return rawShieldStrength();
@@ -149,6 +158,15 @@ public class ShieldStats extends Stats implements DestroyableEventTemplate {
 
     public double calculateStrengthCaustic() {
         return calculateCurrentStrength(CAUSTIC_RESISTANCE);
+    }
+    public double calculateStrengthAbsolute() {
+        return calculateCurrentStrength(ABSOLUTE_RESISTANCE);
+    }
+    public double calculateStrengthAntiXeno() {
+        return calculateCurrentStrength(ANTI_XENO_RESISTANCE);
+    }
+    public double calculateStrengthPlasma() {
+        return calculateCurrentStrength(PLASMA_RESISTANCE);
     }
 
     private double calculateCurrentStrength(ModuleAttribute moduleAttribute) {
@@ -235,8 +253,8 @@ public class ShieldStats extends Stats implements DestroyableEventTemplate {
 
     @Override
     protected void update() {
-        shieldResistance.updateValues(0D, calculateResistanceKinetic(), calculateResistanceThermal(), calculateResistanceCaustic(), calculateResistanceExplosive());
-        shieldIntegrity.updateValues(calculateStrengthRaw(), calculateStrengthKinetic(), calculateStrengthThermal(), calculateStrengthCaustic(), calculateStrengthExplosive());
+        shieldResistance.updateValues(calculateResistanceKinetic(), calculateResistanceThermal(), calculateResistanceCaustic(), calculateResistanceExplosive(), calculateResistancePlasma(), calculateResistanceAbsolute(), calculateResistanceAntiXeno());
+        shieldIntegrity.updateValues(calculateStrengthKinetic(), calculateStrengthThermal(), calculateStrengthCaustic(), calculateStrengthExplosive(), calculateStrengthPlasma(), calculateStrengthAbsolute(), calculateStrengthAntiXeno());
         regenTime.addBinding(regenTime.textProperty(), LocaleService.getStringBinding("ship.stats.shield.build.unit", Formatters.NUMBER_FORMAT_0.format(calculateRegenTime())));
         rebuildTime.addBinding(rebuildTime.textProperty(), LocaleService.getStringBinding("ship.stats.shield.build.unit", Formatters.NUMBER_FORMAT_0.format(calculateRebuildTime())));
         final Scb scb = calculateSCB();
