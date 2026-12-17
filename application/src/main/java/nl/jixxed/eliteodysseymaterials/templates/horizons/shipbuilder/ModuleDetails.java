@@ -12,6 +12,7 @@ package nl.jixxed.eliteodysseymaterials.templates.horizons.shipbuilder;
 
 import lombok.extern.slf4j.Slf4j;
 import nl.edomh.core.domain.ships.HardpointModule;
+import nl.edomh.core.domain.ships.MiningHardpointModule;
 import nl.edomh.core.domain.ships.ShipModule;
 import nl.edomh.core.domain.ships.utility.PointDefence;
 import nl.edomh.core.enums.ModuleAttribute;
@@ -145,7 +146,7 @@ public class ModuleDetails extends DestroyableVBox implements DestroyableEventTe
             if (shipModule instanceof HardpointModule && !attributesList.contains(ModuleAttribute.DAMAGE_PER_SECOND)) {
                 attributesList.add(ModuleAttribute.DAMAGE_PER_SECOND);
             }
-            if (shipModule instanceof HardpointModule || shipModule instanceof PointDefence) {
+            if (shipModule instanceof HardpointModule || shipModule instanceof MiningHardpointModule || shipModule instanceof PointDefence) {
                 Stream.of(ModuleAttribute.KINETIC_DAMAGE_RATIO,
                                 ModuleAttribute.THERMAL_DAMAGE_RATIO,
                                 ModuleAttribute.ANTI_XENO_DAMAGE_RATIO,
