@@ -1220,7 +1220,7 @@
 "ships.module.name.mediumtransport01_armour_mirrored","","Mirrored Surface Composite","","","Compuesto de superficie Reflectante","","","Композит с зеркальной поверхностью","","","","Mirrored Surface Composite"
 "ships.module.name.mediumtransport01_armour_reactive","","Reactive Surface Composite","","","Compuesto de Superficie Reactiva","","","Композит с реактивной поверхностью","","","","Reactive Surface Composite"
 "ships.module.name.int_engine_fighter_class1","","Thrusters","","","Impulsores","","","Маневровые двигатели","","","","Thrusters"
-"ships.module.name.int_powerdistributor_gdnfighter_class1","","Guardian Hybrid Power Distributor","","","Distribuidor de Energía Híbrida Guardián","","","Гибридный распределитель питания Стражей","","","","Guardian Hybrid Power Distributor"
+"ships.module.name.int_powerdistributor_gdnfighter_class1","","Power Distributor","","","Distribuidor de energía","","","Распределитель питания","","","","Power Distributor"
 "ships.module.name.int_powerdistributor_fighter_class1","","Power Distributor","","","Distribuidor de energía","","","Распределитель питания","","","","Power Distributor"
 "ships.module.name.int_powerplant_fighter_class1","","Power Plant","","","Núcleo de Energía","","","Силовая установка","","","","Power Plant"
 "ships.module.name.int_sensors_fighter_class1","","Sensors","","","Sensores","","","Сенсоры","","","","Sensors"
