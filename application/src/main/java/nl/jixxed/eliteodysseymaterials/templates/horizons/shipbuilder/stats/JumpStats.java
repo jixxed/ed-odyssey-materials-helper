@@ -195,6 +195,8 @@ public class JumpStats extends Stats implements DestroyableTemplate {
                 totalJumpRangeIndicator2.setVisible(true);
                 totalJumpRangeIndicator2.setManaged(true);
             }
+            this.setVisible(!ship.isFighter());
+            this.setManaged(!ship.isFighter());
         });
     }
 

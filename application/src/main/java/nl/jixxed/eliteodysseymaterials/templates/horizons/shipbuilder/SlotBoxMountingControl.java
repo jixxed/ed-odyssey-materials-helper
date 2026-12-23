@@ -43,7 +43,7 @@ public class SlotBoxMountingControl extends DestroyableVBox implements Destroyab
         mountingLabel = LabelBuilder.builder()
                 .withStyleClass("control-text")
                 .build();
-        if (!isCurrentShip()) {
+        if (!isReadOnly()) {
             mountingUp = FontAwesomeIconViewBuilder.builder()
                     .withStyleClass("control-button")
                     .withIcon(FontAwesomeIcon.ANGLE_UP)
@@ -71,16 +71,16 @@ public class SlotBoxMountingControl extends DestroyableVBox implements Destroyab
 
     }
 
-    private static boolean isCurrentShip() {
+    private static boolean isReadOnly() {
         return ApplicationState.getInstance().getPreferredCommander()
                 .flatMap(commander -> ShipService.getShipConfigurations(commander).getSelectedShipConfiguration())
-                .map(shipConfiguration -> ShipConfiguration.CURRENT == shipConfiguration)
+                .map(ShipConfiguration::isReadOnly)
                 .orElse(Boolean.FALSE);
     }
 
     public void updateMounting(ShipModule shipModule) {
         if (shipModule instanceof HardpointModule hardpointModule) {
-            if (!isCurrentShip()) {
+            if (!isReadOnly()) {
                 this.mountingUp.setVisible(hardpointModule.findHigherMounting().isPresent());
                 this.mountingDown.setVisible(hardpointModule.findLowerMounting().isPresent());
             }

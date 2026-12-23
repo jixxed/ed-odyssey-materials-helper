@@ -55,6 +55,7 @@ public class Validation extends Stats implements DestroyableTemplate {
     BooleanProperty isMaxBoostPowerExceeded = new SimpleBooleanProperty(false);
     BooleanProperty isMaxThrusterMassExceeded = new SimpleBooleanProperty(false);
     BooleanProperty canShow = new SimpleBooleanProperty(true);
+    BooleanProperty notFighter = new SimpleBooleanProperty(true);
 
     public Validation() {
         super();
@@ -114,8 +115,8 @@ public class Validation extends Stats implements DestroyableTemplate {
                 isMaxBoostPowerExceeded,
                 isMaxThrusterMassExceeded
         );
-        this.visibleProperty().bind(anyOf.and(canShow));
-        this.managedProperty().bind(anyOf.and(canShow));
+        this.visibleProperty().bind(anyOf.and(canShow).and(notFighter));
+        this.managedProperty().bind(anyOf.and(canShow).and(notFighter));
     }
 
     private BooleanBinding getAnyOf(BooleanProperty... values) {
@@ -152,6 +153,7 @@ public class Validation extends Stats implements DestroyableTemplate {
     @Override
     protected void update() {
         getShip().ifPresentOrElse(ship -> {
+            notFighter.set(!ship.isFighter());
             testMaxExperimentalWeaponExceeded(ship);
             testShieldGeneratorHullMass(ship);
             testThrusterMass(ship);

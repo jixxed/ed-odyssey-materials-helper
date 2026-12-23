@@ -115,7 +115,7 @@ public class ShipViewPopover extends DestroyablePopOver implements DestroyableEv
     }
 
     private static boolean hasContent(SlotBox slotBox) {
-        return slotBox.getSlot() instanceof ImageSlot;
+        return slotBox.getSlot() instanceof ImageSlot imageSlot && imageSlot.getImageIndex() != 0;
     }
 
     private void updateDetailsPopoverPosition() {

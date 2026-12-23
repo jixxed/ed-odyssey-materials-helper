@@ -39,6 +39,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 @Slf4j
 public class ThermalStats extends Stats implements DestroyableEventTemplate {
@@ -52,6 +53,8 @@ public class ThermalStats extends Stats implements DestroyableEventTemplate {
     private DestroyableLabel weaponThermalsEmpty;
     private DestroyableLabel sensorRange;
     private DestroyableLabel effectiveSensorRange;
+    private DestroyableHBox fsdLine;
+    private DestroyableHBox silentRunningLine;
 
     public ThermalStats() {
         super();
@@ -81,11 +84,11 @@ public class ThermalStats extends Stats implements DestroyableEventTemplate {
                 .withStyleClass("thermal-line")
                 .withNodes(createLabel("ship.stats.thermal.thruster.thermals"), new GrowingRegion(), this.thrusterThermals)
                 .buildHBox();
-        DestroyableHBox fsdLine = BoxBuilder.builder()
+        fsdLine = BoxBuilder.builder()
                 .withStyleClass("thermal-line")
                 .withNodes(createLabel("ship.stats.thermal.fsd.thermals"), new GrowingRegion(), this.fsdThermals)
                 .buildHBox();
-        DestroyableHBox silentRunningLine = BoxBuilder.builder()
+        silentRunningLine = BoxBuilder.builder()
                 .withStyleClass("thermal-line")
                 .withNodes(createLabel("ship.stats.thermal.thruster.silentruntime"), new GrowingRegion(), this.silentRunTime)
                 .buildHBox();
@@ -194,6 +197,11 @@ public class ThermalStats extends Stats implements DestroyableEventTemplate {
         this.weaponThermalsEmpty.addBinding(this.weaponThermalsEmpty.textProperty(), calculateWeaponThermalsEmpty().format());
         this.sensorRange.addBinding(this.sensorRange.textProperty(), LocaleService.getStringBinding("ship.stats.ship.sensorrange.value", Formatters.NUMBER_FORMAT_0.format(calculateSensorRangeMin()), Formatters.NUMBER_FORMAT_0.format(calculateSensorRangeMax())));
         this.effectiveSensorRange.addBinding(this.effectiveSensorRange.textProperty(), LocaleService.getStringBinding("ship.stats.ship.effectivesensorrange.value", Formatters.NUMBER_FORMAT_0.format(calculateEffectiveSensorRangeMin()), Formatters.NUMBER_FORMAT_0.format(calculateEffectiveSensorRangeMax())));
+        boolean notFighter = getShip().map(ship -> !ship.isFighter()).orElse(false);
+        this.fsdLine.setManaged(notFighter);
+        this.fsdLine.setVisible(notFighter);
+        this.silentRunningLine.setManaged(notFighter);
+        this.silentRunningLine.setVisible(notFighter);
     }
 
     private double calculateEffectiveSensorRangeMax() {

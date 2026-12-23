@@ -18,26 +18,32 @@ import javafx.application.Platform;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import lombok.extern.slf4j.Slf4j;
-import nl.edomh.core.service.event.*;
 import nl.edomh.core.domain.ApplicationState;
 import nl.edomh.core.domain.ShipConfig;
 import nl.edomh.core.domain.ShipConfiguration;
+import nl.edomh.core.domain.ShipConfigurations;
+import nl.edomh.core.domain.ships.FighterVariant;
 import nl.edomh.core.domain.ships.Ship;
+import nl.edomh.core.domain.ships.Slot;
 import nl.edomh.core.enums.HardpointGroup;
 import nl.edomh.core.service.LocaleService;
+import nl.edomh.core.service.event.EventService;
+import nl.edomh.core.service.event.StatusEvent;
+import nl.edomh.core.service.ships.ShipMapper;
 import nl.edomh.core.service.ships.ShipService;
 import nl.edomh.ui.shared.builder.*;
+import nl.edomh.ui.shared.templates.components.GrowingRegion;
+import nl.edomh.ui.shared.templates.components.MinMaxIntField;
+import nl.edomh.ui.shared.templates.components.PipSelect;
 import nl.edomh.ui.shared.templates.destroyables.*;
 import nl.jixxed.eliteodysseymaterials.service.event.HardpointGroupSelectedEvent;
 import nl.jixxed.eliteodysseymaterials.service.event.HorizonsShipSelectedEvent;
 import nl.jixxed.eliteodysseymaterials.service.event.ShipBuilderEvent;
 import nl.jixxed.eliteodysseymaterials.service.event.ShipConfigEvent;
-import nl.edomh.ui.shared.templates.components.GrowingRegion;
-import nl.edomh.ui.shared.templates.components.MinMaxIntField;
-import nl.edomh.ui.shared.templates.components.PipSelect;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
@@ -56,11 +62,20 @@ public class Config extends Stats implements DestroyableEventTemplate {
     private DestroyableLabel cargoLabel;
     private DestroyableLabel fuelLabel;
     private Disposable subscribe;
+    private DestroyableHBox cargoHatchPower;
+    private DestroyableComboBox<FighterVariant> fighterVariants;
 
     public Config() {
         super();
         initComponents();
         initEventHandling();
+    }
+
+    private static Boolean isCurrentShip() {
+        return APPLICATION_STATE.getPreferredCommander()
+                .flatMap(commander -> ShipService.getShipConfigurations(commander).getSelectedShipConfiguration())
+                .map(shipConfiguration -> ShipConfiguration.CURRENT == shipConfiguration)
+                .orElse(Boolean.FALSE);
     }
 
     @Override
@@ -81,6 +96,31 @@ public class Config extends Stats implements DestroyableEventTemplate {
                 })
                 .withDisable(!isCurrentShip())
                 .build();
+        FighterVariant[] items = getShip()
+                .filter(ship -> ship.getVariants() != null)
+                .map(ship -> ship.getVariants().keySet().stream().sorted(Comparator.comparing(FighterVariant::toString)).toArray(FighterVariant[]::new))
+                .orElse(new FighterVariant[0]);
+        fighterVariants = ComboBoxBuilder.builder(FighterVariant.class)
+                .withItemsProperty(LocaleService.getListBinding(items))
+                .withSelected(getShip().map(Ship::getCurrentVariant).orElse(null))
+                .withValueChangeListener((_, oldValue, newValue) -> {
+                    if (newValue != null && newValue != oldValue) {
+                        if (APPLICATION_STATE.getShip() != null && APPLICATION_STATE.getShip().getCurrentVariant() != newValue) {
+                            APPLICATION_STATE.getPreferredCommander().ifPresent(commander -> {
+                                final ShipConfigurations shipConfigurations = ShipService.getShipConfigurations(commander);
+                                final Optional<ShipConfiguration> selectedShipConfiguration = shipConfigurations.getSelectedShipConfiguration();
+                                selectedShipConfiguration.ifPresent(shipConfiguration -> {
+                                    APPLICATION_STATE.getShip().setFighterLoadout(newValue);
+                                    ShipMapper.toShipConfiguration(APPLICATION_STATE.getShip(), shipConfiguration, shipConfiguration.getName());
+                                    ShipService.saveShipConfigurations(commander, shipConfigurations);
+                                    EventService.publish(new HorizonsShipSelectedEvent(shipConfiguration.getUuid()));
+                                });
+                            });
+                        }
+                    }
+                })
+                .asLocalized()
+                .build();
 
 
         fuel = new MinMaxIntField(0, maxFuel, this.getShip().map(Ship::getCurrentFuel).orElse(0D).intValue());
@@ -95,7 +135,6 @@ public class Config extends Stats implements DestroyableEventTemplate {
 
         cargo = new MinMaxIntField(0, maxCargo, this.getShip().map(Ship::getCurrentCargo).orElse(0D).intValue());
         powerControl = new ConfigPowerControl();
-
         fuelLabel = createLabel("ship.stats.config.fuel", String.valueOf(maxFuel));
         cargoLabel = createLabel("ship.stats.config.cargo", String.valueOf(maxCargo));
         fuel.addBinding(fuel.disableProperty(), live.selectedProperty());
@@ -134,10 +173,13 @@ public class Config extends Stats implements DestroyableEventTemplate {
                 .withStyleClass("control-line")
                 .withNodes(createSmallLabel("ship.stats.config.weapon"), new GrowingRegion(), weaponPipSelect)
                 .buildHBox());
-        controls.getNodes().add(BoxBuilder.builder()
+        cargoHatchPower = BoxBuilder.builder()
                 .withStyleClass("control-line")
                 .withNodes(createLabel("ship.stats.config.cargo_hatch"), new GrowingRegion(), powerControl)
-                .buildHBox());
+                .withVisibility(this.getShip().map(Ship::getCargoHatch).map(Slot::isOccupied).orElse(false))
+                .withManaged(this.getShip().map(Ship::getCargoHatch).map(Slot::isOccupied).orElse(false))
+                .buildHBox();
+        controls.getNodes().add(cargoHatchPower);
 
         DestroyableToggleButton[] buttons = Arrays.stream(HardpointGroup.values()).map(group -> {
             final DestroyableToggleButton groupButton = ToggleButtonBuilder.builder()
@@ -160,6 +202,10 @@ public class Config extends Stats implements DestroyableEventTemplate {
 
         controls.getNodes().add(LabelBuilder.builder().withStyleClass("weapon-group-title").withText("ship.stats.config.weapon.groups").build());
         controls.getNodes().add(box);
+        controls.getNodes().add(BoxBuilder.builder()
+                .withStyleClass("control-line")
+                .withNodes(createSmallLabel("ship.stats.config.variant"), new GrowingRegion(), fighterVariants)
+                .buildHBox());
         this.getNodes().add(controls);
         systemPipSelect.addChangeListener(systemPipSelect.valueProperty(), (_, _, newValue) -> {
             ApplicationState.getInstance().setSystemPips(newValue.intValue());
@@ -218,13 +264,6 @@ public class Config extends Stats implements DestroyableEventTemplate {
         weaponPipSelect.setValue(weaponPips);
     }
 
-    private static Boolean isCurrentShip() {
-        return APPLICATION_STATE.getPreferredCommander()
-                .flatMap(commander -> ShipService.getShipConfigurations(commander).getSelectedShipConfiguration())
-                .map(shipConfiguration -> ShipConfiguration.CURRENT == shipConfiguration)
-                .orElse(Boolean.FALSE);
-    }
-
     @Override
     public void initEventHandling() {
         register(EventService.addListener(true, this, HorizonsShipSelectedEvent.class, event -> {
@@ -237,12 +276,34 @@ public class Config extends Stats implements DestroyableEventTemplate {
             fuelreserve.setValue(getShip().map(Ship::getCurrentFuelReserve).orElse(0D));
             cargo.setMaxValue(maxCargo);
             cargo.setValue(getShip().map(Ship::getCurrentCargo).orElse(0D).intValue());
+            cargoHatchPower.setVisible(this.getShip().map(Ship::getCargoHatch).map(Slot::isOccupied).orElse(false));
+            cargoHatchPower.setManaged(this.getShip().map(Ship::getCargoHatch).map(Slot::isOccupied).orElse(false));
             this.getShip().ifPresent(ship -> {
                 powerControl.updatePower(ship.getCargoHatch().getShipModule());
             });
             log.debug("Ship selected: {}, isCurrentShip: {}", event.getShipUUID(), isCurrentShip());
             this.live.setSelected(this.live.isSelected() && isCurrentShip());
             this.live.setDisable(!isCurrentShip());
+            this.getShip().ifPresentOrElse(
+                    ship -> {
+                        if (ship.isFighter()) {
+                            fighterVariants.setVisible(true);
+                            fighterVariants.setManaged(true);
+                            fighterVariants.setItems(LocaleService.getListBinding(ship.getVariants().keySet().stream().sorted(Comparator.comparing(FighterVariant::toString)).toArray(FighterVariant[]::new)));
+                            log.info("Variant: {}", ship.getCurrentVariant());
+                            fighterVariants.getSelectionModel().select(ship.getCurrentVariant());
+                        } else {
+                            fighterVariants.getItems().clear();
+                            fighterVariants.setVisible(false);
+                            fighterVariants.setManaged(false);
+                        }
+                    },
+                    () -> {
+                        fighterVariants.getItems().clear();
+                        fighterVariants.setVisible(false);
+                        fighterVariants.setManaged(false);
+                    });
+
         }));
         register(EventService.addListener(true, this, StatusEvent.class, event -> {
             if (ApplicationState.getInstance().isLiveStats()) {

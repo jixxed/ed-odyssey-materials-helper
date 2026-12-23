@@ -19,6 +19,7 @@ import nl.edomh.core.enums.PassengerCabinType;
 import nl.edomh.core.helper.Formatters;
 import nl.edomh.core.service.LocaleService;
 import nl.edomh.core.service.event.EventService;
+import nl.edomh.ui.shared.templates.destroyables.DestroyableHBox;
 import nl.jixxed.eliteodysseymaterials.service.event.ShipConfigEvent;
 import nl.edomh.ui.shared.templates.components.GrowingRegion;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableEventTemplate;
@@ -34,6 +35,9 @@ public class ShipStats extends Stats implements DestroyableEventTemplate {
     private DestroyableLabel boostCost;
     private DestroyableLabel manoeuvrability;
     private DestroyableLabel cabinCapacity;
+    private DestroyableHBox fighterBayLine;
+    private DestroyableHBox manoeuvrabilityLine;
+    private DestroyableHBox cabinCapacityLine;
 
     public ShipStats() {
         super();
@@ -71,10 +75,11 @@ public class ShipStats extends Stats implements DestroyableEventTemplate {
                 .withStyleClass("stat-line")
                 .withNodes(createLabel("ship.stats.ship.mlf"), new GrowingRegion(), this.mlf)
                 .buildHBox());
-        this.getNodes().add(BoxBuilder.builder()
+        fighterBayLine = BoxBuilder.builder()
                 .withStyleClass("stat-line")
                 .withNodes(createLabel("ship.stats.ship.slf"), new GrowingRegion(), this.slf)
-                .buildHBox());
+                .buildHBox();
+        this.getNodes().add(this.fighterBayLine);
         this.getNodes().add(BoxBuilder.builder()
                 .withStyleClass("stat-line")
                 .withNodes(createLabel("ship.stats.ship.crew"), new GrowingRegion(), this.crew)
@@ -83,16 +88,16 @@ public class ShipStats extends Stats implements DestroyableEventTemplate {
                 .withStyleClass("stat-line")
                 .withNodes(createLabel("ship.stats.ship.boostcost"), new GrowingRegion(), this.boostCost)
                 .buildHBox());
-        this.getNodes().add(BoxBuilder.builder()
+        manoeuvrabilityLine = BoxBuilder.builder()
                 .withStyleClass("stat-line")
                 .withNodes(createLabel("ship.stats.ship.manoeuvrability"), new GrowingRegion(), this.manoeuvrability)
-                .buildHBox());
-        this.getNodes().add(BoxBuilder.builder()
+                .buildHBox();
+        this.getNodes().add(manoeuvrabilityLine);
+        cabinCapacityLine = BoxBuilder.builder()
                 .withStyleClass("stat-line")
                 .withNodes(createLabel("ship.stats.ship.cabincapacity"), new GrowingRegion(), this.cabinCapacity)
-                .buildHBox());
-
-
+                .buildHBox();
+        this.getNodes().add(cabinCapacityLine);
     }
 
     @Override
@@ -137,6 +142,13 @@ public class ShipStats extends Stats implements DestroyableEventTemplate {
                 Formatters.NUMBER_FORMAT_0.format(calculateCabinCapacity(PassengerCabinType.BUSINESS)),
                 Formatters.NUMBER_FORMAT_0.format(calculateCabinCapacity(PassengerCabinType.FIRSTCLASS)),
                 Formatters.NUMBER_FORMAT_0.format(calculateCabinCapacity(PassengerCabinType.LUXURY))));
+        boolean notFighter = getShip().map(ship -> !ship.isFighter()).orElse(false);
+        fighterBayLine.setVisible(notFighter);
+        fighterBayLine.setManaged(notFighter);
+        manoeuvrabilityLine.setVisible(notFighter);
+        manoeuvrabilityLine.setManaged(notFighter);
+        cabinCapacityLine.setVisible(notFighter);
+        cabinCapacityLine.setManaged(notFighter);
     }
 
     private double calculateBoostCost() {

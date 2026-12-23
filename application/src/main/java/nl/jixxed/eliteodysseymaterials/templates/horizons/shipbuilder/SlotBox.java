@@ -227,7 +227,7 @@ public class SlotBox extends DestroyableStackPane {
             }
         });
 
-        if (!isCurrentShip()) {
+        if (!isReadOnly()) {
             this.addEventBinding(this.onMouseClickedProperty(), event -> {
                 if (event.getButton().equals(MouseButton.PRIMARY)) {
                     if (this.moduleSelectPopover != null && this.moduleSelectPopover.isShowing()) {
@@ -426,10 +426,10 @@ public class SlotBox extends DestroyableStackPane {
         return true;
     }
 
-    private static boolean isCurrentShip() {
+    private static boolean isReadOnly() {
         return APPLICATION_STATE.getPreferredCommander()
                 .flatMap(commander -> ShipService.getShipConfigurations(commander).getSelectedShipConfiguration())
-                .map(shipConfiguration -> ShipConfiguration.CURRENT == shipConfiguration)
+                .map(ShipConfiguration::isReadOnly)
                 .orElse(Boolean.FALSE);
     }
 
@@ -487,8 +487,9 @@ public class SlotBox extends DestroyableStackPane {
                     shipModule.findHighestSize(this.slot.getSlotSize()).map(highestModule -> highestModule.getModuleSize().intValue()).orElse(0),
                     shipModule.getModuleSize().intValue()
             );
-
-            layer2.setVisible(min != shipModule.getModuleSize().intValue());
+            if(!isReadOnly()) {
+                layer2.setVisible(min != shipModule.getModuleSize().intValue());
+            }
         }
     }
 

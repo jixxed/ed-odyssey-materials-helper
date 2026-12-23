@@ -42,7 +42,7 @@ public class SlotBoxClassControl extends DestroyableVBox implements DestroyableE
         classLabel = LabelBuilder.builder()
                 .withStyleClass("control-text")
                 .build();
-        if (!isCurrentShip()) {
+        if (!isReadOnly()) {
             classUp = FontAwesomeIconViewBuilder.builder()
                     .withStyleClass("control-button")
                     .withIcon(FontAwesomeIcon.ANGLE_UP)
@@ -70,16 +70,16 @@ public class SlotBoxClassControl extends DestroyableVBox implements DestroyableE
 
     }
 
-    private static boolean isCurrentShip() {
+    private static boolean isReadOnly() {
         return ApplicationState.getInstance().getPreferredCommander()
                 .flatMap(commander -> ShipService.getShipConfigurations(commander).getSelectedShipConfiguration())
-                .map(shipConfiguration -> ShipConfiguration.CURRENT == shipConfiguration)
+                .map(ShipConfiguration::isReadOnly)
                 .orElse(Boolean.FALSE);
     }
 
     public void updateClass(ShipModule shipModule) {
         if (shipModule != null && !(shipModule instanceof HardpointModule)) {
-            if (!isCurrentShip()) {
+            if (!isReadOnly()) {
                 this.classUp.setVisible(shipModule.findHigherClass().isPresent());
                 this.classDown.setVisible(shipModule.findLowerClass().isPresent());
             }

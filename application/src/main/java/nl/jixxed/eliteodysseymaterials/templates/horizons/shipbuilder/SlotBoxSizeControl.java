@@ -41,7 +41,7 @@ public class SlotBoxSizeControl extends DestroyableVBox implements DestroyableEv
         sizeLabel = LabelBuilder.builder()
                 .withStyleClass("control-text")
                 .build();
-        if (!isCurrentShip()) {
+        if (!isReadOnly()) {
             sizeUp = FontAwesomeIconViewBuilder.builder()
                     .withStyleClass("control-button")
                     .withIcon(FontAwesomeIcon.ANGLE_UP)
@@ -69,20 +69,20 @@ public class SlotBoxSizeControl extends DestroyableVBox implements DestroyableEv
 
     }
 
-    private static boolean isCurrentShip() {
+    private static boolean isReadOnly() {
         return ApplicationState.getInstance().getPreferredCommander()
                 .flatMap(commander -> ShipService.getShipConfigurations(commander).getSelectedShipConfiguration())
-                .map(shipConfiguration -> ShipConfiguration.CURRENT == shipConfiguration)
+                .map(ShipConfiguration::isReadOnly)
                 .orElse(Boolean.FALSE);
     }
 
     public void updateSize(ShipModule shipModule) {
         if (shipModule != null) {
-            if (!isCurrentShip()) {
+            if (!isReadOnly()) {
                 this.sizeUp.setVisible(isSizeButtonEnabled(shipModule) && shipModule.getModuleSize().intValue() < slotBox.getSlot().getSlotSize() && shipModule.findHigherSize().map(biggerModule -> biggerModule.getModuleSize().intValue() <= slotBox.getSlot().getSlotSize()).orElse(false));
                 this.sizeDown.setVisible(isSizeButtonEnabled(shipModule) && shipModule.findHighestSize(Math.min(slotBox.getSlot().getSlotSize(), shipModule.getModuleSize().intValue())).flatMap(ShipModule::findLowerSize).isPresent());
             }
-            final int min = Math.min(
+            final int min = isReadOnly() ? shipModule.getModuleSize().intValue() : Math.min(
                     shipModule.findHighestSize(slotBox.getSlot().getSlotSize()).map(highestModule -> highestModule.getModuleSize().intValue()).orElse(0),
                     shipModule.getModuleSize().intValue()
             );

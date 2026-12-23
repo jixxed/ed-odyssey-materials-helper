@@ -53,7 +53,7 @@ public class SlotBoxPowerControl extends DestroyableVBox implements DestroyableE
                 .withStyleClass("power-icon-and-label")
                 .withNodes(fontAwesomeIconViewPane, this.powerLabel)
                 .withOnMouseClicked(event -> {
-                    if (!isCurrentShip()) {
+                    if (!isReadOnly()) {
                         slotBox.getSlot().getShipModule().togglePower();
                         slotBox.notifyChanged();
                         slotBox.refresh();
@@ -67,7 +67,7 @@ public class SlotBoxPowerControl extends DestroyableVBox implements DestroyableE
                 .withStyleClass("control-button")
                 .withIcon(FontAwesomeIcon.ANGLE_UP)
                 .withOnMouseClicked(event -> {
-                    if (!isCurrentShip()) {
+                    if (!isReadOnly()) {
                         slotBox.getSlot().getShipModule().increasePowerGroup();
                         slotBox.notifyChanged();
                         slotBox.refresh();
@@ -79,7 +79,7 @@ public class SlotBoxPowerControl extends DestroyableVBox implements DestroyableE
                 .withStyleClass("control-button")
                 .withIcon(FontAwesomeIcon.ANGLE_DOWN)
                 .withOnMouseClicked(event -> {
-                    if (!isCurrentShip()) {
+                    if (!isReadOnly()) {
                         slotBox.getSlot().getShipModule().decreasePowerGroup();
                         slotBox.notifyChanged();
                         slotBox.refresh();
@@ -96,10 +96,10 @@ public class SlotBoxPowerControl extends DestroyableVBox implements DestroyableE
 
     }
 
-    private static boolean isCurrentShip() {
+    private static boolean isReadOnly() {
         return ApplicationState.getInstance().getPreferredCommander()
                 .flatMap(commander -> ShipService.getShipConfigurations(commander).getSelectedShipConfiguration())
-                .map(shipConfiguration -> ShipConfiguration.CURRENT == shipConfiguration)
+                .map(ShipConfiguration::isReadOnly)
                 .orElse(Boolean.FALSE);
     }
 
@@ -108,13 +108,13 @@ public class SlotBoxPowerControl extends DestroyableVBox implements DestroyableE
 //            this.power.setImage(ImageService.getImage("/images/ships/icons/" + (shipModule.isPowered() ? "powered" : "unpowered") + shipModule.getPowerGroup() + ".png"));
             this.powerLabel.setText(String.valueOf(shipModule.getPowerGroup()));
             powerIconAndLabel.pseudoClassStateChanged(PseudoClass.getPseudoClass("powered"), shipModule.isPowered());
-            this.pseudoClassStateChanged(PseudoClass.getPseudoClass("configurable"), !isCurrentShip());
+            this.pseudoClassStateChanged(PseudoClass.getPseudoClass("configurable"), !isReadOnly());
 //            if (!isCurrentShip()) {
 //                this.powerLabel.setGraphic(this.power);
 //                this.powerLabel.register(this.power);
 //            }
             final boolean hasPowerToggle = shipModule.hasPowerToggle();
-            if (!isCurrentShip()) {
+            if (!isReadOnly()) {
                 final int powerGroup = shipModule.getPowerGroup();
                 this.powerUp.setVisible(hasPowerToggle && powerGroup < 5);
                 this.powerDown.setVisible(hasPowerToggle && powerGroup > 1);

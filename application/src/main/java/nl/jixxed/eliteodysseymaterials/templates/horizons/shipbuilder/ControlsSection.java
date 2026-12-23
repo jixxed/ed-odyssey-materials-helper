@@ -616,20 +616,21 @@ public class ControlsSection extends DestroyableHBox implements DestroyableEvent
                         });
                     }
                 })
-                .withDisableProperty(this.shipSelect.getSelectionModel().selectedItemProperty().isEqualTo(ShipConfiguration.CURRENT))
+                .withDisableProperty(this.shipSelect.getSelectionModel().selectedItemProperty().isEqualTo(ShipConfiguration.CURRENT).or(Bindings.createBooleanBinding(() -> this.shipSelect.getSelectionModel().getSelectedItem() != null && this.shipSelect.getSelectionModel().getSelectedItem().getCurrentVariant() != null, this.shipSelect.getSelectionModel().selectedItemProperty())))
                 .build();
         final Integer fontSize = FontSize.valueOf(PreferencesService.getPreference(PreferenceConstants.TEXTSIZE, "NORMAL")).getSize();
         applyFontSizingHack(fontSize);
 
         this.addAllToWishlist = MenuButtonBuilder.builder()
                 .withText("ship.blueprint.add.all.to.wishlist")
+                .withDisableProperty(Bindings.createBooleanBinding(() -> this.shipSelect.getSelectionModel().getSelectedItem() != null && this.shipSelect.getSelectionModel().getSelectedItem().getCurrentVariant() != null, this.shipSelect.getSelectionModel().selectedItemProperty()))
                 .withVisibilityProperty(this.shipSelect.getSelectionModel().selectedItemProperty().map(s -> s.getShipType() != null))
                 .withFocusTraversable(false)
                 .build();
 
         this.addChangedToWishlist = MenuButtonBuilder.builder()
                 .withText("ship.blueprint.add.changed.to.wishlist")
-                .withDisableProperty(this.shipSelect.getSelectionModel().selectedItemProperty().isEqualTo(ShipConfiguration.CURRENT))
+                .withDisableProperty(this.shipSelect.getSelectionModel().selectedItemProperty().isEqualTo(ShipConfiguration.CURRENT).or(Bindings.createBooleanBinding(() -> this.shipSelect.getSelectionModel().getSelectedItem() != null && this.shipSelect.getSelectionModel().getSelectedItem().getCurrentVariant() != null, this.shipSelect.getSelectionModel().selectedItemProperty())))
                 .withVisibilityProperty(this.shipSelect.getSelectionModel().selectedItemProperty().map(s -> s.getShipType() != null))
                 .withFocusTraversable(false)
                 .build();
@@ -643,7 +644,7 @@ public class ControlsSection extends DestroyableHBox implements DestroyableEvent
 
         this.plotSpansh = ButtonBuilder.builder()
                 .withText("tab.ships.plot")
-                .withDisableProperty(Bindings.createBooleanBinding(() -> this.shipSelect.getSelectionModel().getSelectedItem() == null || this.shipSelect.getSelectionModel().getSelectedItem().getShipType() == null, this.shipSelect.getSelectionModel().selectedItemProperty()).or(SpanshService.isWorking()))
+                .withDisableProperty(Bindings.createBooleanBinding(() -> this.shipSelect.getSelectionModel().getSelectedItem() == null || this.shipSelect.getSelectionModel().getSelectedItem().getShipType() == null, this.shipSelect.getSelectionModel().selectedItemProperty()).or(SpanshService.isWorking()).or(Bindings.createBooleanBinding(() -> this.shipSelect.getSelectionModel().getSelectedItem() != null && this.shipSelect.getSelectionModel().getSelectedItem().getCurrentVariant() != null, this.shipSelect.getSelectionModel().selectedItemProperty())))
                 .withVisibilityProperty(Bindings.createBooleanBinding(() -> this.shipSelect.getSelectionModel().getSelectedItem() != null && this.shipSelect.getSelectionModel().getSelectedItem().getShipType() != null, this.shipSelect.getSelectionModel().selectedItemProperty()).or(SpanshService.isWorking()))
                 .withOnAction(_ -> {
                     final ShipConfiguration shipConfiguration = this.shipSelect.getSelectionModel().getSelectedItem();

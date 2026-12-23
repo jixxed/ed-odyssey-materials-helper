@@ -44,6 +44,7 @@ import nl.edomh.core.service.ships.LegacyModuleService;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static nl.jixxed.eliteodysseymaterials.templates.settings.SettingsTab.*;
@@ -142,7 +143,7 @@ public class HorizonsShips extends DestroyableVBox implements DestroyableEventTe
 
         DestroyableComboBox<ArmourMainType> moduleComboBox = ComboBoxBuilder.builder(ArmourMainType.class)
                 .withStyleClass(SETTINGS_DROPDOWN_CLASS)
-                .withItemsProperty(FXCollections.observableList(Arrays.stream(ArmourMainType.values()).toList()))
+                .withItemsProperty(FXCollections.observableList(Arrays.stream(ArmourMainType.values()).filter(Predicate.not(ArmourMainType.STANDARD::equals)).toList()))
                 .withSelected(UserPreferencesService.getPreference("ships.favourite.armour.module", ArmourMainType.LIGHTWEIGHT_ALLOY))
                 .withValueChangeListener((_, _, newValue) -> {
                     UserPreferencesService.setPreference("ships.favourite.armour.module", newValue.name());

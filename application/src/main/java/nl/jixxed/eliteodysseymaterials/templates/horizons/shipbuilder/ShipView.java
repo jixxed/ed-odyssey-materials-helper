@@ -23,6 +23,7 @@ import nl.edomh.core.domain.ships.ImageSlot;
 import nl.edomh.core.domain.ships.Ship;
 import nl.edomh.core.domain.ships.SlotType;
 import nl.edomh.ui.shared.templates.destroyables.*;
+import org.jspecify.annotations.NonNull;
 
 @Slf4j
 public class ShipView extends DestroyableStackPane implements DestroyableTemplate {
@@ -30,11 +31,14 @@ public class ShipView extends DestroyableStackPane implements DestroyableTemplat
     private static final ApplicationState APPLICATION_STATE = ApplicationState.getInstance();
     private final SlotBox slotBox;
     private DestroyableCircle target;
+    private DestroyableCircle target2;
+    private DestroyableCircle target3;
     private DestroyableResizableImageView shipImage;
     private DestroyableGroup zoomGroup;
     private DestroyablePane viewport;
     private ParallelTransition zoomAndCenter;
     private DestroyablePane container;
+    private double scaleFactor;
 
     public ShipView(SlotBox slotBox) {
         this.slotBox = slotBox;
@@ -56,8 +60,12 @@ public class ShipView extends DestroyableStackPane implements DestroyableTemplat
                 .withPreserveRatio(true)
                 .build();
         target = new DestroyableCircle();
+        target2 = new DestroyableCircle();
+        target3 = new DestroyableCircle();
         target.getStyleClass().add("target");
-        zoomGroup = new DestroyableGroup(shipImage, target);
+        target2.getStyleClass().add("target");
+        target3.getStyleClass().add("target");
+        zoomGroup = new DestroyableGroup(shipImage, target, target2, target3);
         viewport = PaneBuilder.builder()
                 .withStyleClass("viewport")
                 .withNodes(zoomGroup)
@@ -73,10 +81,29 @@ public class ShipView extends DestroyableStackPane implements DestroyableTemplat
 
     public void animate() {
         if (slotBox.getSlot() instanceof ImageSlot imageSlot) {
+            scaleFactor = imageSlot.getScale();
             final double x = this.shipImage.getWidth() / 1920D * imageSlot.getX();
             final double y = this.shipImage.getHeight() / 1080D * imageSlot.getY();
             this.target.setCenterX(x);
             this.target.setCenterY(y);
+            if(imageSlot.getX2() != null && imageSlot.getY2() != null) {
+                this.target2.setCenterX(this.shipImage.getWidth() / 1920D * imageSlot.getX2());
+                this.target2.setCenterY(this.shipImage.getHeight() / 1080D * imageSlot.getY2());
+                this.target2.setVisible(true);
+                this.target2.setManaged(true);
+            }else{
+                this.target2.setVisible(false);
+                this.target2.setManaged(false);
+            }
+            if(imageSlot.getX3() != null && imageSlot.getY3() != null) {
+                this.target3.setCenterX(this.shipImage.getWidth() / 1920D * imageSlot.getX3());
+                this.target3.setCenterY(this.shipImage.getHeight() / 1080D * imageSlot.getY3());
+                this.target3.setVisible(true);
+                this.target3.setManaged(true);
+            }else{
+                this.target3.setVisible(false);
+                this.target3.setManaged(false);
+            }
             resetZoom();
             Platform.runLater(this::zoomToTarget);
         }
@@ -108,10 +135,10 @@ public class ShipView extends DestroyableStackPane implements DestroyableTemplat
     }
 
     public void zoomToTarget() {
-        double scaleFactor = 4.0;
 
         // Get target position in scene coordinates
-        Point2D targetInScene = target.localToScene(target.getCenterX(), target.getCenterY());
+        Point2D center = getCenter();
+        Point2D targetInScene = target.localToScene(center.getX(), center.getY());
 
         // Get viewport center in scene coordinates
         double viewportCenterX = viewport.getWidth() / 2.0;
@@ -126,7 +153,7 @@ public class ShipView extends DestroyableStackPane implements DestroyableTemplat
         zoomGroup.getTransforms().clear();
 
         // Create a scale transform with the pivot point at the target's position
-        Point2D targetInParent = target.localToParent(target.getCenterX(), target.getCenterY());
+        Point2D targetInParent = target.localToParent(center.getX(), center.getY());
         Scale scale = new Scale(1, 1, targetInParent.getX(), targetInParent.getY());
         zoomGroup.getTransforms().add(scale);
 
@@ -147,5 +174,22 @@ public class ShipView extends DestroyableStackPane implements DestroyableTemplat
         // Run both animations together
         zoomAndCenter = new ParallelTransition(scaleTimeline, translateTransition);
         zoomAndCenter.play();
+    }
+
+    private Point2D getCenter() {
+        double centerX = target.getCenterX();
+        double centerY = target.getCenterY();
+        double points = 1;
+        if(target2.isVisible()) {
+            centerX += target2.getCenterX();
+            centerY += target2.getCenterY();
+            points++;
+        }
+        if(target3.isVisible()) {
+            centerX += target3.getCenterX();
+            centerY += target3.getCenterY();
+            points++;
+        }
+        return new Point2D(centerX/points, centerY/points);
     }
 }

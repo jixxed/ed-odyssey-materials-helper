@@ -25,7 +25,6 @@ import nl.edomh.core.service.LocaleService;
 import nl.edomh.core.service.event.EventService;
 import nl.edomh.ui.shared.builder.BoxBuilder;
 import nl.edomh.ui.shared.builder.LabelBuilder;
-import nl.edomh.ui.shared.builder.PaneBuilder;
 import nl.edomh.ui.shared.builder.SegmentedBarBuilder;
 import nl.edomh.ui.shared.helper.ScalingHelper;
 import nl.edomh.ui.shared.templates.components.GrowingRegion;
@@ -35,6 +34,7 @@ import nl.edomh.ui.shared.templates.components.segmentbar.TypeSegmentView;
 import nl.edomh.ui.shared.templates.destroyables.*;
 import nl.jixxed.eliteodysseymaterials.service.event.HardpointGroupSelectedEvent;
 import nl.jixxed.eliteodysseymaterials.service.event.ShipConfigEvent;
+import org.apache.commons.math3.util.Precision;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
@@ -403,7 +403,7 @@ public class WeaponStats extends Stats implements DestroyableTemplate {
         final double weaponCapacity = (double) powerDistributor.map(Slot::getShipModule).map(sm -> sm.getAttributeValue(ModuleAttribute.WEAPONS_CAPACITY, true)).orElse(0D);
         final double weaponRecharge = (double) powerDistributor.map(Slot::getShipModule).map(sm -> sm.getAttributeValue(ModuleAttribute.WEAPONS_RECHARGE, true)).orElse(0D);
         //fixme div by 0
-        AtomicReference<Double> weaponCapBurstCurrent = new AtomicReference<>(weaponCapacity / Math.max(0, epsCurrent.get() - weaponRecharge * multiplier));
+        AtomicReference<Double> weaponCapBurstCurrent = new AtomicReference<>(weaponCapacity / Math.max(Precision.EPSILON, epsCurrent.get() - weaponRecharge * multiplier));
         selectedHardPoints().forEach(shipModule2 -> {
             if (weaponCapBurstCurrent.get() >= secondsPerClip(shipModule2, false)) {
                 epsCurrent.set(epsCurrent.get() - energyPerSecond(shipModule2, false) + energyPerSecond(shipModule2, true));
@@ -450,6 +450,6 @@ public class WeaponStats extends Stats implements DestroyableTemplate {
         this.rawDamage.addBinding(this.rawDamage.textProperty(), LocaleService.getStringBinding("ship.stats.weapon.rawdamage.value", String.format("%.2f", calculateRawDamage())));
 
         bustIndicator.updateValues(calculateMinimumBurstDuration(), calculateCurrentBurstDuration(), calculateMaximumBurstDuration());
-        ammoIndicator.updateValues(calculateMinimumAmmoDuration(), calculateCurrentAmmoDuration(), calculateMaximumAmmoDuration());
+        ammoIndicator.updateValues(calculateMaximumAmmoDuration(), calculateCurrentAmmoDuration(), calculateMinimumAmmoDuration());
     }
 }

@@ -14,6 +14,9 @@ import javafx.css.PseudoClass;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import lombok.Getter;
+import nl.edomh.core.domain.ApplicationState;
+import nl.edomh.core.domain.ships.Ship;
+import nl.edomh.core.service.event.EventService;
 import nl.edomh.ui.shared.builder.BoxBuilder;
 import nl.edomh.ui.shared.builder.LabelBuilder;
 import nl.edomh.core.service.PreferencesService;
@@ -21,14 +24,17 @@ import nl.edomh.ui.shared.templates.destroyables.DestroyableEventTemplate;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableFlowPane;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableLabel;
 import nl.edomh.ui.shared.templates.destroyables.DestroyableVBox;
+import nl.jixxed.eliteodysseymaterials.service.event.ShipConfigEvent;
 import nl.jixxed.eliteodysseymaterials.templates.horizons.shipbuilder.stats.*;
 
 import java.util.List;
+import java.util.Optional;
 
 public class StatsSection extends DestroyableFlowPane implements DestroyableEventTemplate {
 
     @Getter
     private List<Stats> stats;
+    private DestroyableLabel jumpSelector;
 
     public StatsSection() {
         initComponents();
@@ -47,6 +53,13 @@ public class StatsSection extends DestroyableFlowPane implements DestroyableEven
 //        register(EventService.addListener(true, this, HorizonsShipSelectedEvent.class, horizonsShipSelectedEvent -> {
 //            stats.requestLayout();
 //        }));
+        register(EventService.addListener(true, this, ShipConfigEvent.class, event -> {
+            getShip().ifPresent(ship -> {
+                jumpSelector.setVisible(!ship.isFighter());
+                jumpSelector.setManaged(!ship.isFighter());
+            });
+        }));
+
     }
 
     public void initStats() {
@@ -81,6 +94,11 @@ public class StatsSection extends DestroyableFlowPane implements DestroyableEven
 ////                .withPickOnBounds(false)
 //                .buildHBox();
 //        final DestroyableLabel thermal = createLabel("tab.ships.stats.thermals", thermalStats);
+        jumpSelector = createLabel("tab.ships.stats.jump", jumpStats);
+        getShip().ifPresent(ship -> {
+            jumpSelector.setVisible(!ship.isFighter());
+            jumpSelector.setManaged(!ship.isFighter());
+        });
         final DestroyableLabel ship = createLabel("tab.ships.stats.ship", shipStats);
         ship.pseudoClassStateChanged(PseudoClass.getPseudoClass("first"), true);
         DestroyableVBox selectors = BoxBuilder.builder()
@@ -88,7 +106,7 @@ public class StatsSection extends DestroyableFlowPane implements DestroyableEven
                 .withNodes(
                         ship,
 //                        createLabel("tab.ships.stats.power", powerStats),
-                        createLabel("tab.ships.stats.jump", jumpStats),
+                        jumpSelector,
                         createLabel("tab.ships.stats.engine", engineStats),
                         createLabel("tab.ships.stats.handling", handlingStats),
                         createLabel("tab.ships.stats.thermals", thermalStats),
@@ -103,8 +121,15 @@ public class StatsSection extends DestroyableFlowPane implements DestroyableEven
                                 valid.setCanShow(true);
                             } else {
                                 Boolean visible = PreferencesService.getPreference("stat.visible." + node.getClass().getName().toLowerCase(), getDefaultValue(node.getClass().getName().toLowerCase()));
-                                node.setVisible(visible);
-                                node.setManaged(visible);
+                                if (node == jumpStats) {
+                                    getShip().ifPresent(ship1 -> {
+                                        node.setVisible(visible && !ship1.isFighter());
+                                        node.setManaged(visible && !ship1.isFighter());
+                                    });
+                                } else {
+                                    node.setVisible(visible);
+                                    node.setManaged(visible);
+                                }
                             }
                         });
                     }
@@ -162,5 +187,8 @@ public class StatsSection extends DestroyableFlowPane implements DestroyableEven
     private static Boolean getDefaultValue(String className) {
         return "nl.jixxed.eliteodysseymaterials.templates.horizons.shipbuilder.stats.shipstats".equals(className)
                 || "nl.jixxed.eliteodysseymaterials.templates.horizons.shipbuilder.stats.jumpstats".equals(className);
+    }
+    public Optional<Ship> getShip() {
+        return Optional.ofNullable(ApplicationState.getInstance().getShip());
     }
 }

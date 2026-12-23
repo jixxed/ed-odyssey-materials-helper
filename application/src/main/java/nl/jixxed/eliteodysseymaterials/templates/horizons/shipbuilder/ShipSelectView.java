@@ -65,7 +65,7 @@ public class ShipSelectView extends DestroyableVBox implements DestroyableTempla
             values.put("ship.view.header.price", () -> new FormattedLong(ship.getRetailPrice()));
             values.put("ship.view.header.size", () -> LocaleService.LocalizationKey.of(ship.getShipType().getShipSize().getLocalizationKey()));
             values.put("ship.view.header.crew", () -> "1 + " + ship.getShipType().getMultiCrewSeats());
-            values.put("ship.view.header.fighterbay", () -> new FormattedBoolean(ship.getShipType().getFighterBay() != Mark.NONE));
+            values.put("ship.view.header.fighterbay", () -> LocaleService.LocalizationKey.of(ship.getShipType().getFighterBay().getLocalizationKey()));
             values.put("ship.view.header.masslock", () -> new FormattedDouble((Double) ship.getShipSpecs().getMassLock()));
             values.put("ship.view.header.mass", () -> new FormattedDouble((Double) ship.getShipSpecs().getMass()));
             values.put("ship.view.header.jumprange", () -> new FormattedDouble(calculateJumpRangeMax(ship), Formatters.NUMBER_FORMAT_2_DUAL_DECIMAL));
@@ -198,7 +198,7 @@ public class ShipSelectView extends DestroyableVBox implements DestroyableTempla
     }
 
     public double calculateJumpRangeMax(Ship ship) {
-        final double fuel = ship.getCoreSlots().stream().filter(slot -> slot.getSlotType() == SlotType.CORE_FRAME_SHIFT_DRIVE).findFirst().map(slot -> (double) slot.getShipModule().getAttributeValueOrDefault(ModuleAttribute.MAX_FUEL_PER_JUMP, 1D, false)).orElse(1D);
+        final double fuel = ship.getCoreSlots().stream().filter(slot -> slot.getSlotType() == SlotType.CORE_FRAME_SHIFT_DRIVE).findFirst().map(slot -> (double) slot.getShipModule().getAttributeValueOrDefault(ModuleAttribute.MAX_FUEL_PER_JUMP, 1D, false)).orElse(0D);
         return calculateJumpRange(ship, ship.getEmptyMass() + fuel, fuel);
     }
 
