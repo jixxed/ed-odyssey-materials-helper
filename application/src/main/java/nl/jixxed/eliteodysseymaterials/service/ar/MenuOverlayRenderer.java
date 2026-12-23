@@ -368,6 +368,54 @@ public class MenuOverlayRenderer {
         }
     }
 
+    /**
+     * Marks missions that reward a material on a wishlist. Other rewards are left unmarked.
+     */
+    public static BufferedImage renderMenu(final MissionRewardMenu missionRewardMenu, final java.util.List<MissionReward> rewards) {
+        final BufferedImage bufferedImage = new BufferedImage(missionRewardMenu.getContentWidth(), missionRewardMenu.getContentHeight(), BufferedImage.TYPE_4BYTE_ABGR);
+        final Graphics2D graphics = bufferedImage.createGraphics();
+        graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        final String fontName = Locale.forLanguageTag("ru").equals(LocaleService.getCurrentLocale()) ? "Eurostile-Roman" : "Euro Caps";
+        final int stroke = (int) Math.max(2, Math.round(3 * missionRewardMenu.getScale()));
+        graphics.setStroke(new BasicStroke(stroke));
+        for (final MissionReward reward : rewards) {
+            final OdysseyMaterial material = reward.material();
+            if (material == null || !WishlistService.isMaterialOnWishlist(material)) {
+                continue;
+            }
+            final java.awt.Rectangle row = missionRewardMenu.getRow(reward.iconY()).getAwtRectangle().getBounds();
+            setColor(graphics, material);
+            graphics.drawRect(row.x, row.y, row.width, row.height);
+            drawWishlistLabel(graphics, missionRewardMenu, reward, fontName);
+        }
+        graphics.dispose();
+        return bufferedImage;
+    }
+
+    private static void drawWishlistLabel(final Graphics2D graphics, final MissionRewardMenu missionRewardMenu, final MissionReward reward, final String fontName) {
+        final OdysseyMaterial material = reward.material();
+        final int backPackValue = StorageService.getMaterialStorage(material).getBackPackValue();
+        final String text = LocaleService.getLocalizedStringForCurrentLocale("ar.overlay.wishlist")
+                + " - " + StorageService.getMaterialStorage(material).getTotalValue()
+                + (backPackValue > 0 ? "(" + backPackValue + ")" : "")
+                + "/" + WishlistService.getAllWishlistsCount(material);
+        final java.awt.Rectangle label = missionRewardMenu.getLabel(reward.iconY()).getAwtRectangle().getBounds();
+        final int padding = (int) (6 * missionRewardMenu.getScale());
+        final int availableWidth = label.width - padding * 2;
+        graphics.setFont(new Font(fontName, Font.BOLD, (int) missionRewardMenu.getFontSize()));
+        final int preferredWidth = graphics.getFontMetrics().stringWidth(text);
+        if (preferredWidth > availableWidth) {
+            //shrink to fit, the label must not cover the text that is read from the screen
+            graphics.setFont(graphics.getFont().deriveFont((float) (missionRewardMenu.getFontSize() * availableWidth / preferredWidth)));
+        }
+        final FontMetrics fm = graphics.getFontMetrics();
+        final int textX = label.x + label.width - padding - fm.stringWidth(text);
+        graphics.setColor(Color.BLACK);
+        graphics.fillRect(textX - padding, label.y, label.x + label.width - textX + padding, label.height);
+        setColor(graphics, material);
+        graphics.drawString(text, textX, label.y + (label.height - fm.getHeight()) / 2 + fm.getAscent());
+    }
+
     private static @NonNull String getLocalizedStringForCurrentLocale(OdysseyMaterial material) {
         return LocaleService.getLocalizedStringForCurrentLocale(material.getLocalizationKey());
     }
