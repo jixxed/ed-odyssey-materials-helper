@@ -1,3 +1,11 @@
+Version 3.18.0
+-------------
+Added all SLV ships to the Ship Editor
+- Ships are read only, but variants can be selected
+Added boost interval stat for each ship
+Removed synthesis options for Mk II Plasma Accelerators
+Fixed Rate of Fire calculation that could be wrong for some weapons
+
 Version 3.17.1
 -------------
 Fix Mining Volley Repeater not showing module details

@@ -21,6 +21,9 @@ $ xattr -d com.apple.quarantine "/Applications/Elite Dangerous Odyssey Materials
 
 :page_facing_up: **Release notes for this version:**
 ```
-Fix Mining Volley Repeater not showing module details
-Fix shield strength calculation for new damage/resistance types
+Added all SLV ships to the Ship Editor
+- Ships are read only, but variants can be selected
+Added boost interval stat for each ship
+Removed synthesis options for Mk II Plasma Accelerators
+Fixed Rate of Fire calculation that could be wrong for some weapons
 ```
