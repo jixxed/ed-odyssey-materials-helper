@@ -43,6 +43,7 @@ module nl.jixxed.eliteodysseymaterials {
     requires org.openpnp;
     requires com.sun.jna.platform;
     requires com.sun.jna;
+    requires org.apache.commons.math3;
 
     uses nl.edomh.ui.shared.templates.generic.TabProvider;
 

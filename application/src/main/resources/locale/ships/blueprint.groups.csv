@@ -94,3 +94,6 @@
 "blueprint.group.name.emission_sink_stabilisers","","Emission Sink Stabilisers","","","Estabilizadores del disipador de emisiones","","","Стабилизаторы отвода излучения","","","","Emission Sink Stabilisers"
 "blueprint.group.name.scanner_scramblers","","Scanner Scramblers","","","Codificadores de escáner","","","Глушители сканеров","","","","Scanner Scramblers"
 "blueprint.group.name.manifest_scan_neutralisers","","Manifest Scan Neutralisers","","","Neutralizadores de escáner de manifiesto","","","Нейтрализаторы сканера содержимого","","","","Manifest Scan Neutralisers"
+"blueprint.group.name.biological_scanners","","Biological Scanners","","","","","","","","","",""
+"blueprint.group.name.data_link_scanners","","Data Link Scanners","","","","","","","","","",""
+"blueprint.group.name.composition_scanners","","Composition Scanners","","","","","","","","","",""
