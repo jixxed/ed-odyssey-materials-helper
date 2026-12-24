@@ -13,8 +13,11 @@ package nl.jixxed.eliteodysseymaterials.service.ar;
 
 import nl.edomh.core.enums.Asset;
 import nl.edomh.core.enums.Data;
+import nl.edomh.core.enums.Encoded;
 import nl.edomh.core.enums.Good;
-import nl.edomh.core.enums.OdysseyMaterial;
+import nl.edomh.core.enums.Manufactured;
+import nl.edomh.core.enums.Material;
+import nl.edomh.core.enums.Raw;
 import nu.pattern.OpenCV;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -32,10 +35,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Tag("manual")
 class MissionRewardARMenuTest {
-    private static final List<OdysseyMaterial> EXPECTED = List.of(
+    private static final List<Material> EXPECTED = List.of(
             Data.EXTRACTIONYIELDDATA, Good.SUITSCHEMATIC, Data.CHEMICALPATENTS, Asset.OPTICALLENS, Asset.VISCOELASTICPOLYMER, Asset.OPTICALFIBRE);
 
     @BeforeAll
@@ -50,6 +54,25 @@ class MissionRewardARMenuTest {
         final Mat capture = capture("/ar/mission_board_english2560x1440.png", menu);
 
         Assertions.assertThat(read(capture, menu)).isEqualTo(EXPECTED);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"2560,1440", "1920,1080", "3840,2160", "3440,1440", "3840,1600", "1920,1200"})
+    void readsShipMissionRewards(final int width, final int height) throws Exception {
+        //most missions on this board have no material reward, the one at the top is partially scrolled out of view
+        final MissionRewardMenu menu = new MissionRewardMenu(width, height);
+        final Mat capture = capture("/ar/mission_board_ship_english2560x1440.png", menu);
+
+        Assertions.assertThat(read(capture, menu)).isEqualTo(List.of(Manufactured.PROTOHEATRADIATORS));
+    }
+
+    @Test
+    void findsOnFootAndShipMaterials() {
+        Assertions.assertThat(MissionRewardARMenu.findMaterial("EXCEPTIONAL SCRAMBLED EMISSION DATA", Locale.ENGLISH)).isEqualTo(Encoded.SCRAMBLEDEMISSIONDATA);
+        Assertions.assertThat(MissionRewardARMenu.findMaterial("PROTOHEAT RADIATORS", Locale.ENGLISH)).isEqualTo(Manufactured.PROTOHEATRADIATORS);
+        Assertions.assertThat(MissionRewardARMenu.findMaterial("CARBON", Locale.ENGLISH)).isEqualTo(Raw.CARBON);
+        Assertions.assertThat(MissionRewardARMenu.findMaterial("SUIT SCHEMATIC", Locale.ENGLISH)).isEqualTo(Good.SUITSCHEMATIC);
+        Assertions.assertThat(MissionRewardARMenu.findMaterial("REPUTATION", Locale.ENGLISH)).isNull();
     }
 
     @Test
@@ -77,8 +100,8 @@ class MissionRewardARMenuTest {
         Assertions.assertThat(MissionRewardARMenu.cleanName(ocr + "\n")).isEqualTo(expected);
     }
 
-    private static List<OdysseyMaterial> read(final Mat capture, final MissionRewardMenu menu) throws Exception {
-        final List<OdysseyMaterial> materials = new ArrayList<>();
+    private static List<Material> read(final Mat capture, final MissionRewardMenu menu) throws Exception {
+        final List<Material> materials = new ArrayList<>();
         for (final int iconY : MissionRewardARMenu.findIcons(capture, MissionRewardARMenu.loadIconTemplate(), menu)) {
             materials.add(MissionRewardARMenu.readMaterial(MissionRewardARMenu.extractText(capture, iconY, menu)));
         }

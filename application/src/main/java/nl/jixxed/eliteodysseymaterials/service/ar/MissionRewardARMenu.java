@@ -15,14 +15,18 @@ import javafx.embed.swing.SwingFXUtils;
 import javafx.scene.image.Image;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import me.xdrop.fuzzywuzzy.FuzzySearch;
 import me.xdrop.fuzzywuzzy.model.BoundExtractedResult;
 import nl.edomh.core.ResourceProvider;
 import nl.edomh.core.constants.PreferenceConstants;
 import nl.edomh.core.enums.ApplicationLocale;
 import nl.edomh.core.enums.Asset;
 import nl.edomh.core.enums.Data;
+import nl.edomh.core.enums.Encoded;
 import nl.edomh.core.enums.Good;
-import nl.edomh.core.enums.OdysseyMaterial;
+import nl.edomh.core.enums.Manufactured;
+import nl.edomh.core.enums.Material;
+import nl.edomh.core.enums.Raw;
 import nl.edomh.core.service.LocaleService;
 import nl.edomh.core.service.PreferencesService;
 import nl.jixxed.eliteodysseymaterials.service.OCRService;
@@ -60,6 +64,13 @@ public class MissionRewardARMenu implements ARMenu {
     private static final String ICON_TEMPLATE = "images/opencv/cv_template_material_reward.png";
     private static final int OCR_UPSCALE = 3;
     private static final double MAX_TEXT_DIFFERENCE = 0.1;
+    //on foot missions reward Odyssey materials, ship missions reward Horizons materials
+    private static final List<Material> MATERIALS = Stream.<Material[]>of(
+                    Data.values(), Good.values(), Asset.values(),
+                    Raw.values(), Encoded.values(), Manufactured.values())
+            .flatMap(Arrays::stream)
+            .filter(material -> !material.isUnknown())
+            .toList();
 
     private final ScreenshotService screenshotService = GDIScreenshotService.getInstance();
     private final MissionRewardMenu menu = new MissionRewardMenu(2560, 1440);
@@ -162,9 +173,7 @@ public class MissionRewardARMenu implements ARMenu {
     }
 
     private static String getCharacters(final Locale locale) {
-        return Stream.<OdysseyMaterial[]>of(Data.values(), Good.values(), Asset.values())
-                .flatMap(Arrays::stream)
-                .filter(material -> !material.isUnknown())
+        return MATERIALS.stream()
                 .map(material -> LocaleService.getLocalizedStringForLocale(locale, material.getLocalizationKey()))
                 .map(name -> name + name.toUpperCase(locale))
                 .flatMapToInt(String::codePoints)
@@ -173,34 +182,35 @@ public class MissionRewardARMenu implements ARMenu {
                 .collect(Collectors.joining()) + "0123456789:";
     }
 
-    static OdysseyMaterial readMaterial(final Mat text) throws TesseractException {
+    static Material readMaterial(final Mat text) throws TesseractException {
         final Locale locale = ApplicationLocale.valueOf(PreferencesService.getPreference(PreferenceConstants.AR_LOCALE, "ENGLISH")).getLocale();
         OCRService.setCharWhitelist(getCharacters(locale));
         final String name = cleanName(OCRService.imageToString(CvHelper.mat2Img(text)));
-        final OdysseyMaterial material = findMaterial(name, locale);
+        final Material material = findMaterial(name, locale);
         log.debug("mission reward '{}' detected as {}", name, material);
         return material;
     }
 
-    private static OdysseyMaterial findMaterial(final String name, final Locale locale) {
+    static Material findMaterial(final String name, final Locale locale) {
         if (name.isBlank()) {
             return null;
         }
-        try {
-            final OdysseyMaterial material;
-            if (PreferencesService.getPreference(PreferenceConstants.AR_SEARCH_METHOD, "EXACT").equals("FUZZY")) {
-                final BoundExtractedResult<OdysseyMaterial> match = OdysseyMaterial.forLocalizedNameSpaceInsensitiveFuzzy(name, locale);
-                if (match.getScore() < PreferencesService.getPreference(PreferenceConstants.AR_FUZZY_SCORE, 90)) {
-                    return null;
-                }
-                material = match.getReferent();
-            } else {
-                material = OdysseyMaterial.forLocalizedNameSpaceInsensitive(name, locale);
-            }
-            return material.isUnknown() ? null : material;
-        } catch (final IllegalArgumentException e) {
-            return null;
+        if (PreferencesService.getPreference(PreferenceConstants.AR_SEARCH_METHOD, "EXACT").equals("FUZZY")) {
+            final BoundExtractedResult<Material> match = FuzzySearch.extractOne(removeSpaces(name), MATERIALS, material -> getName(material, locale));
+            return match.getScore() < PreferencesService.getPreference(PreferenceConstants.AR_FUZZY_SCORE, 90) ? null : match.getReferent();
         }
+        return MATERIALS.stream()
+                .filter(material -> getName(material, locale).equalsIgnoreCase(removeSpaces(name)))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static String getName(final Material material, final Locale locale) {
+        return removeSpaces(LocaleService.getLocalizedStringForLocale(locale, material.getLocalizationKey()));
+    }
+
+    private static String removeSpaces(final String text) {
+        return text.replaceAll("\\s", "");
     }
 
     static boolean isSameText(final Mat first, final Mat second) {

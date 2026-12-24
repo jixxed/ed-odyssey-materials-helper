@@ -11,7 +11,7 @@
 
 package nl.jixxed.eliteodysseymaterials.service.ar;
 
-import nl.edomh.core.enums.OdysseyMaterial;
+import nl.edomh.core.enums.Material;
 
 /**
  * A material reward on the mission board.
@@ -19,5 +19,5 @@ import nl.edomh.core.enums.OdysseyMaterial;
  * @param iconY    center of the material icon, relative to the capture
  * @param material the offered material, or null if it was not recognized
  */
-public record MissionReward(int iconY, OdysseyMaterial material) {
+public record MissionReward(int iconY, Material material) {
 }
