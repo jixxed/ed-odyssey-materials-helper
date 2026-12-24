@@ -21,9 +21,5 @@ $ xattr -d com.apple.quarantine "/Applications/Elite Dangerous Odyssey Materials
 
 :page_facing_up: **Release notes for this version:**
 ```
-Added all SLV ships to the Ship Editor
-- Ships are read only, but variants can be selected
-Added boost interval stat for each ship
-Removed synthesis options for Mk II Plasma Accelerators
-Fixed Rate of Fire calculation that could be wrong for some weapons
+Add missing regular FSD Size 8 modules
 ```
