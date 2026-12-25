@@ -70,7 +70,7 @@ public class ARService {
 
     static {
         OpenCV.loadLocally();
-        arMenus = List.of(new DataportDownloadARMenu(), new BartenderTradeARMenu(), new BartenderSellARMenu());
+        arMenus = List.of(new DataportDownloadARMenu(), new BartenderTradeARMenu(), new BartenderSellARMenu(), new MissionRewardARMenu());
 
         EVENT_LISTENERS.add(EventService.addStaticListener(TerminateApplicationEvent.class, event -> {
             if (ocrAndRenderTimer != null) {

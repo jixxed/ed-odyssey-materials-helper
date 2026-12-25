@@ -13,8 +13,12 @@ package nl.jixxed.eliteodysseymaterials.service.ar;
 import lombok.extern.slf4j.Slf4j;
 import nl.edomh.core.constants.OdysseyBlueprintConstants;
 import nl.edomh.core.constants.PreferenceConstants;
+import nl.edomh.core.domain.IntegerRange;
+import nl.edomh.core.domain.Storage;
 import nl.edomh.core.enums.Asset;
 import nl.edomh.core.enums.Data;
+import nl.edomh.core.enums.HorizonsMaterial;
+import nl.edomh.core.enums.Material;
 import nl.edomh.core.enums.OdysseyMaterial;
 import nl.edomh.core.service.LocaleService;
 import nl.edomh.core.service.PreferencesService;
@@ -368,18 +372,86 @@ public class MenuOverlayRenderer {
         }
     }
 
+    /**
+     * Marks missions that reward a material on a wishlist. Other rewards are left unmarked.
+     */
+    public static BufferedImage renderMenu(final MissionRewardMenu missionRewardMenu, final java.util.List<MissionReward> rewards) {
+        final BufferedImage bufferedImage = new BufferedImage(missionRewardMenu.getContentWidth(), missionRewardMenu.getContentHeight(), BufferedImage.TYPE_4BYTE_ABGR);
+        final Graphics2D graphics = bufferedImage.createGraphics();
+        graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        final String fontName = Locale.forLanguageTag("ru").equals(LocaleService.getCurrentLocale()) ? "Eurostile-Roman" : "Euro Caps";
+        final int stroke = (int) Math.max(2, Math.round(3 * missionRewardMenu.getScale()));
+        graphics.setStroke(new BasicStroke(stroke));
+        for (final MissionReward reward : rewards) {
+            final String amounts = getWishlistAmounts(reward.material());
+            if (amounts == null) {
+                continue;
+            }
+            final java.awt.Rectangle row = missionRewardMenu.getRow(reward.iconY()).getAwtRectangle().getBounds();
+            graphics.setColor(getWishlistColor());
+            graphics.drawRect(row.x, row.y, row.width, row.height);
+            drawWishlistLabel(graphics, missionRewardMenu, reward.iconY(), amounts, fontName);
+        }
+        graphics.dispose();
+        return bufferedImage;
+    }
+
+    /**
+     * Owned and required amount of a material, or null if it is not on a wishlist.
+     */
+    private static String getWishlistAmounts(final Material material) {
+        return switch (material) {
+            case OdysseyMaterial odysseyMaterial when WishlistService.isMaterialOnWishlist(odysseyMaterial) -> {
+                final Storage storage = StorageService.getMaterialStorage(odysseyMaterial);
+                yield storage.getTotalValue()
+                        + (storage.getBackPackValue() > 0 ? "(" + storage.getBackPackValue() + ")" : "")
+                        + "/" + WishlistService.getAllWishlistsCount(odysseyMaterial);
+            }
+            case HorizonsMaterial horizonsMaterial -> {
+                //the required amount depends on the engineer rank, it also includes experimental effects
+                final IntegerRange required = WishlistService.getAllWishlistsCount(horizonsMaterial);
+                yield required.max() == 0 ? null : StorageService.getMaterialCount(horizonsMaterial)
+                        + "/" + required.min() + (required.min().equals(required.max()) ? "" : "-" + required.max());
+            }
+            case null, default -> null;
+        };
+    }
+
+    private static void drawWishlistLabel(final Graphics2D graphics, final MissionRewardMenu missionRewardMenu, final int iconY, final String amounts, final String fontName) {
+        final String text = LocaleService.getLocalizedStringForCurrentLocale("ar.overlay.wishlist") + " - " + amounts;
+        final java.awt.Rectangle label = missionRewardMenu.getLabel(iconY).getAwtRectangle().getBounds();
+        final int padding = (int) (6 * missionRewardMenu.getScale());
+        final int availableWidth = label.width - padding * 2;
+        graphics.setFont(new Font(fontName, Font.BOLD, (int) missionRewardMenu.getFontSize()));
+        final int preferredWidth = graphics.getFontMetrics().stringWidth(text);
+        if (preferredWidth > availableWidth) {
+            //shrink to fit, the label must not cover the text that is read from the screen
+            graphics.setFont(graphics.getFont().deriveFont((float) (missionRewardMenu.getFontSize() * availableWidth / preferredWidth)));
+        }
+        final FontMetrics fm = graphics.getFontMetrics();
+        final int textX = label.x + label.width - padding - fm.stringWidth(text);
+        graphics.setColor(Color.BLACK);
+        graphics.fillRect(textX - padding, label.y, label.x + label.width - textX + padding, label.height);
+        graphics.setColor(getWishlistColor());
+        graphics.drawString(text, textX, label.y + (label.height - fm.getHeight()) / 2 + fm.getAscent());
+    }
+
     private static @NonNull String getLocalizedStringForCurrentLocale(OdysseyMaterial material) {
         return LocaleService.getLocalizedStringForCurrentLocale(material.getLocalizationKey());
+    }
+
+    private static Color getWishlistColor() {
+        final javafx.scene.paint.Color preference = javafx.scene.paint.Color.valueOf(PreferencesService.getPreference(PreferenceConstants.AR_WISHLIST_COLOR, javafx.scene.paint.Color.LIME.toString()));
+        return new Color((float) preference.getRed(),
+                (float) preference.getGreen(),
+                (float) preference.getBlue(),
+                (float) preference.getOpacity());
     }
 
     private static void setColor(Graphics2D graphics, OdysseyMaterial material) {
         final Color color;
         if (WishlistService.isMaterialOnWishlist(material)) {
-            final javafx.scene.paint.Color preference = javafx.scene.paint.Color.valueOf(PreferencesService.getPreference(PreferenceConstants.AR_WISHLIST_COLOR, javafx.scene.paint.Color.LIME.toString()));
-            color = new Color((float) preference.getRed(),
-                    (float) preference.getGreen(),
-                    (float) preference.getBlue(),
-                    (float) preference.getOpacity());
+            color = getWishlistColor();
         } else if (OdysseyBlueprintConstants.isEngineeringOrBlueprintIngredientWithOverride(material)) {
             final javafx.scene.paint.Color preference = javafx.scene.paint.Color.valueOf(PreferencesService.getPreference(PreferenceConstants.AR_BLUEPRINT_COLOR, javafx.scene.paint.Color.BLUE.toString()));
             color = new Color((float) preference.getRed(),
