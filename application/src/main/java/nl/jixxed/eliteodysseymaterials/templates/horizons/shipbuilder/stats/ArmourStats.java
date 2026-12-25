@@ -118,7 +118,7 @@ public class ArmourStats extends Stats implements DestroyableTemplate {
     }
 
     public double calculateResistanceRaw() {
-        return (double) getShip().map(ship -> ship.getShipSpecs().getArmourHardness()).orElse(0D);
+        return (double) getShip().map(ship->ship.getCoreSlots().stream().filter(slot -> slot.getSlotType().equals(SlotType.CORE_ARMOUR)).findFirst().map(Slot::getShipModule).map(shipModule -> shipModule.getAttributeValue(ModuleAttribute.ARMOUR_HARDNESS,false)).orElse(0.0)).orElse(0.0);
     }
 
     public double calculateResistanceKinetic() {

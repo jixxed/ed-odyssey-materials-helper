@@ -74,7 +74,7 @@ public class ShipSelectView extends DestroyableVBox implements DestroyableTempla
             values.put("ship.view.header.boostinterval", () -> new FormattedDouble((Double) ship.getShipSpecs().getBoostInterval(), Formatters.NUMBER_FORMAT_1));
             values.put("ship.view.header.shield", () -> new FormattedDouble((Double) ship.getShipSpecs().getShields()));
             values.put("ship.view.header.armor", () -> new FormattedDouble((Double) ship.getShipSpecs().getArmour()));
-            values.put("ship.view.header.hardness", () -> new FormattedDouble((Double) ship.getShipSpecs().getArmourHardness()));
+            values.put("ship.view.header.hardness", () -> Formatters.NUMBER_FORMAT_0.format(ship.getCoreSlots().stream().filter(slot -> slot.getSlotType().equals(SlotType.CORE_ARMOUR)).findFirst().map(Slot::getShipModule).map(shipModule -> shipModule.getAttributeValue(ModuleAttribute.ARMOUR_HARDNESS,false)).orElse(0.0)));
             values.put("ship.view.header.fuel", () -> new FormattedDouble(ship.getMaxFuel()));
             values.put("ship.view.header.cargo", () -> new FormattedDouble(ship.getMaxPotentialCargo()));
             values.put("ship.view.header.passenger", () -> new FormattedMultiLongValue(new Long[]{(long) ship.getMaxPotentialPassenger(PassengerCabinType.ECONOMY), (long) ship.getMaxPotentialPassenger(PassengerCabinType.BUSINESS), (long) ship.getMaxPotentialPassenger(PassengerCabinType.FIRSTCLASS), (long) ship.getMaxPotentialPassenger(PassengerCabinType.LUXURY)}));
