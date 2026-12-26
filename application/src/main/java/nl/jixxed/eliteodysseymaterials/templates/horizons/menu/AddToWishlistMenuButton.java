@@ -79,6 +79,9 @@ public class AddToWishlistMenuButton extends DestroyableMenuButton implements De
                 final DestroyableMenuItem menuItemSingle = createMenuItem(commander, wishlist, blueprint);
                 menuItemSingle.addBinding(menuItemSingle.textProperty(), LocaleService.getStringBinding("blueprint.add.to.wishlist.single.grade", wishlist.getName()));
                 items.add(menuItemSingle);
+                final DestroyableMenuItem menuItemUpTo = createUpToMenuItem(commander, wishlist, blueprint);
+                menuItemUpTo.addBinding(menuItemUpTo.textProperty(), LocaleService.getStringBinding("blueprint.add.to.wishlist.up.to.grade", wishlist.getName()));
+                items.add(menuItemUpTo);
                 final DestroyableMenuItem menuItemAll = createAllGradeMenuItem(commander, wishlist, blueprint);
                 menuItemAll.addBinding(menuItemAll.textProperty(), LocaleService.getStringBinding("blueprint.add.to.wishlist.all.grade", wishlist.getName()));
                 items.add(menuItemAll);
@@ -115,6 +118,22 @@ public class AddToWishlistMenuButton extends DestroyableMenuButton implements De
                     EventService.publish(new HorizonsWishlistBlueprintEvent(commander, wishlist.getUuid(), List.of(bp), Action.ADDED));
                 })
                 .build();
+    }
+
+    private DestroyableMenuItem createUpToMenuItem(final Commander commander, final HorizonsWishlist wishlist, HorizonsBlueprint blueprint) {
+        return MenuItemBuilder.builder()
+                .withOnAction(_ -> {
+                    final Set<HorizonsBlueprintGrade> blueprintGrades = HorizonsBlueprintConstants.getEngineerableBlueprintGrades((blueprint.getBlueprintName()), blueprint.getHorizonsBlueprintType());
+
+                    final Map<HorizonsBlueprintGrade, Double> gradePercentages = new EnumMap<>(HorizonsBlueprintGrade.class);
+                    blueprintGrades.stream()
+                            .filter(horizonsBlueprintGrade -> horizonsBlueprintGrade.getGrade() <= blueprint.getHorizonsBlueprintGrade().getGrade())
+                            .forEach(horizonsBlueprintGrade -> gradePercentages.put(horizonsBlueprintGrade, 1D));
+                    final HorizonsModuleWishlistBlueprint bp = new HorizonsModuleWishlistBlueprint(blueprint.getHorizonsBlueprintType(), gradePercentages);
+                    bp.setRecipeName((blueprint.getBlueprintName()));
+                    bp.setVisible(true);
+                    EventService.publish(new HorizonsWishlistBlueprintEvent(commander, wishlist.getUuid(), List.of(bp), Action.ADDED));
+                }).build();
     }
 
     private DestroyableMenuItem createAllGradeMenuItem(final Commander commander, final HorizonsWishlist wishlist, HorizonsBlueprint blueprint) {
