@@ -161,10 +161,10 @@ public class HorizonsMaterialCard extends DestroyableVBox implements Destroyable
     private void update() {
         final Integer count = StorageService.getMaterialCount(this.material);
         final Integer maxAmount = this.material.getMaxAmount();
-        this.present.setValue(count.equals(0) ? count : Math.max(count, this.material.getMaxAmount() / 6));
+        this.present.setValue(count);
         this.present.addBinding(this.present.textProperty(), new SimpleStringProperty(count.toString()));
         final Integer availableStorage = maxAmount - count;
-        this.notPresent.setValue(availableStorage.equals(0) ? availableStorage : Math.max(availableStorage, this.material.getMaxAmount() / 6));
+        this.notPresent.setValue(availableStorage);
         this.notPresent.addBinding(this.notPresent.textProperty(), new SimpleStringProperty(String.valueOf(availableStorage)));
         materialCount.setText(count.toString());
         storageSpace.setText(String.valueOf(maxAmount - count));
