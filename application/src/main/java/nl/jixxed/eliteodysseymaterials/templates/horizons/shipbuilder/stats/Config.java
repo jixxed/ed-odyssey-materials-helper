@@ -64,6 +64,7 @@ public class Config extends Stats implements DestroyableEventTemplate {
     private Disposable subscribe;
     private DestroyableHBox cargoHatchPower;
     private DestroyableComboBox<FighterVariant> fighterVariants;
+    private DestroyableHBox variantsLine;
 
     public Config() {
         super();
@@ -202,10 +203,14 @@ public class Config extends Stats implements DestroyableEventTemplate {
 
         controls.getNodes().add(LabelBuilder.builder().withStyleClass("weapon-group-title").withText("ship.stats.config.weapon.groups").build());
         controls.getNodes().add(box);
-        controls.getNodes().add(BoxBuilder.builder()
+        boolean isFighter = this.getShip().map(Ship::isFighter).orElse(Boolean.FALSE);
+        variantsLine = BoxBuilder.builder()
                 .withStyleClass("control-line")
+                .withVisibility(isFighter)
+                .withManaged(isFighter)
                 .withNodes(createSmallLabel("ship.stats.config.variant"), new GrowingRegion(), fighterVariants)
-                .buildHBox());
+                .buildHBox();
+        controls.getNodes().add(variantsLine);
         this.getNodes().add(controls);
         systemPipSelect.addChangeListener(systemPipSelect.valueProperty(), (_, _, newValue) -> {
             ApplicationState.getInstance().setSystemPips(newValue.intValue());
@@ -287,21 +292,21 @@ public class Config extends Stats implements DestroyableEventTemplate {
             this.getShip().ifPresentOrElse(
                     ship -> {
                         if (ship.isFighter()) {
-                            fighterVariants.setVisible(true);
-                            fighterVariants.setManaged(true);
+                            variantsLine.setVisible(true);
+                            variantsLine.setManaged(true);
                             fighterVariants.setItems(LocaleService.getListBinding(ship.getVariants().keySet().stream().sorted(Comparator.comparing(FighterVariant::toString)).toArray(FighterVariant[]::new)));
                             log.info("Variant: {}", ship.getCurrentVariant());
                             fighterVariants.getSelectionModel().select(ship.getCurrentVariant());
                         } else {
                             fighterVariants.getItems().clear();
-                            fighterVariants.setVisible(false);
-                            fighterVariants.setManaged(false);
+                            variantsLine.setVisible(false);
+                            variantsLine.setManaged(false);
                         }
                     },
                     () -> {
                         fighterVariants.getItems().clear();
-                        fighterVariants.setVisible(false);
-                        fighterVariants.setManaged(false);
+                        variantsLine.setVisible(false);
+                        variantsLine.setManaged(false);
                     });
 
         }));
