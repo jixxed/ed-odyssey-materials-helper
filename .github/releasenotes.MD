@@ -21,5 +21,10 @@ $ xattr -d com.apple.quarantine "/Applications/Elite Dangerous Odyssey Materials
 
 :page_facing_up: **Release notes for this version:**
 ```
-Add missing regular FSD Size 8 modules
+Added Limpet info to Multi Limpet Controllers
+Fixed hiding/showing UI elements when switching between ship and SLV
+Stopped reserving space for text on progressbar in materialcards since text is now above it
+Increased column width for optional slots in ship select table so Anaconda Mk II slots fit
+Moved armour hardness stat from ship to Armour modules
+Added "Add up to this grade" to wishlist button options
 ```

@@ -1,3 +1,12 @@
+Version 3.18.2
+-------------
+Added Limpet info to Multi Limpet Controllers
+Fixed hiding/showing UI elements when switching between ship and SLV
+Stopped reserving space for text on progressbar in materialcards since text is now above it
+Increased column width for optional slots in ship select table so Anaconda Mk II slots fit
+Moved armour hardness stat from ship to Armour modules
+Added "Add up to this grade" to wishlist button options
+
 Version 3.18.1
 -------------
 Add missing regular FSD Size 8 modules
